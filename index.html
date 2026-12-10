@@ -885,8 +885,8 @@
     /* 게임 피드백: 설계판의 미세한 활력과 연속 합격 강조 */
     .grid-stage-shell { transition: box-shadow .2s ease, border-color .2s ease; }
     .grid-stage-shell:focus-within { border-color: rgba(196,82,41,.55); box-shadow: 0 0 0 3px rgba(196,82,41,.08); }
-    .grid-cell.placed { animation: cellLand .18s cubic-bezier(.2,.8,.2,1); }
-    @keyframes cellLand { 0% { transform: scale(.82); filter: brightness(1.18); } 100% { transform: scale(1); filter: brightness(1); } }
+    .grid-cell.placed { animation: cellLand .24s cubic-bezier(.2,.8,.2,1); }
+    @keyframes cellLand { 0% { transform: scale(.78); filter: brightness(1.2); } 60% { transform: scale(1.08); } 100% { transform: scale(1); filter: brightness(1); } }
     #streakPill.hot { background: #fff0df; color: #a94316; animation: streakPulse 1.8s ease-in-out infinite; }
     @keyframes streakPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(234,132,55,0); } 50% { box-shadow: 0 0 0 4px rgba(234,132,55,.13); } }
     #musicToggleBtn.active-toggle { background: #263b35; border-color: #263b35; color: #fff; }
@@ -1321,6 +1321,9 @@
     /* 완성작 투시도 */
     .render-card { max-width: 880px; }
     #renderCanvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .render-season { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+    .season-btn { min-height: 32px; padding: 3px 4px; font-size: 12px; }
+    .season-btn.active, .season-btn.active:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff; }
     .render-mode { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 4px; margin-top: 8px; }
     .render-mode span { font-size: 12px; color: var(--ink-muted); padding-right: 4px; }
     .vmode-btn { min-height: 34px; padding: 3px 6px; font-size: 12px; }
@@ -1405,7 +1408,8 @@
         background: var(--surface); border-top: 2px solid var(--ink); padding: 6px 8px 8px;
       }
       body.mobile-nav-active:not([data-mobile-view="plan"]) .plan-tray { display: none; }
-      body.mobile-nav-active .tray-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
+      body.mobile-nav-active .tray-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
+      body.mobile-nav-active .tray-peek { min-height: 26px; padding: 2px 9px; font-size: 11px; }
       body.mobile-nav-active .tray-chips { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 6px; padding-bottom: 2px; scrollbar-width: none; }
       .tray-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 38px !important; padding: 4px 10px !important; font-size: 12.5px !important; white-space: nowrap; border-radius: 0; background: var(--surface); }
       .tray-chip i { width: 8px; height: 8px; flex: none; }
@@ -1419,7 +1423,8 @@
       /* 키 작은 폰: 도면이 도구판에 가리지 않게 화면 높이에 맞춰 줄임(최소 280px) */
       body.mobile-nav-active:not(.force-landscape) .grid-wrap { max-width: min(92vw, 420px, max(280px, calc(100dvh - 400px))); }
       body.mobile-nav-active[data-mobile-view="plan"] { padding-bottom: calc(var(--mobile-nav-h) + 132px); }
-      body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: calc(var(--mobile-nav-h) + 140px); }
+      /* 도면 화면에선 알림을 위쪽(현황 줄 자리)에: 아래 도면 칸을 가리지 않게 */
+      body.mobile-nav-active[data-mobile-view="plan"] .toast { top: calc(var(--header-h, 50px) + 6px); bottom: auto; }
     }
 
 
@@ -1460,7 +1465,7 @@
       /* 도면 크기 = 화면 높이 - 헤더 - 층 탭 - 방위 표기 */
       body.mobile-nav-active:not(.force-landscape) .grid-wrap { width: calc(100dvh - var(--header-h, 50px) - 92px); max-width: 46vw; }
       body.mobile-nav-active[data-mobile-view="plan"] .grid-stage-shell { width: calc(100dvh - var(--header-h, 50px) - 88px); max-width: 46vw; }
-      body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: 12px; }
+      body.mobile-nav-active[data-mobile-view="plan"] .toast { top: auto; bottom: 12px; }
       body.mobile-nav-active.menu-open .header-right { left: auto; width: min(420px, 70vw); top: 0; max-height: none; border-top: none; border-left: 2px solid var(--ink); }
     }
 
@@ -1470,7 +1475,7 @@
     body.free-mode #notesBtn, body.free-mode #leaderboardBtn, body.free-mode #helpBtn,
     body.free-mode .settings-panel > label, body.free-mode #blindTypologyBtn,
     body.free-mode .top-summary-strip, body.free-mode #typologyPill, body.free-mode #stageClearedBadge,
-    body.free-mode #pcHintBtn, body.free-mode #peekBtn, body.free-mode #pcSubmitBtn, body.free-mode .tab-bar,
+    body.free-mode #pcHintBtn, body.free-mode #peekBtn, body.free-mode #trayPeekBtn, body.free-mode #pcSubmitBtn, body.free-mode .tab-bar,
     body.free-mode #panel-brief, body.free-mode #panel-client, body.free-mode #mobileSubmitBtn, body.free-mode #mobileHintBtn,
     body.free-mode #relationChipBar, body.free-mode #floorConditionBar, body.free-mode #quickBriefCard,
     body.free-mode .mobile-nav-btn[data-mview="brief"], body.free-mode .mobile-nav-btn[data-mview="client"] { display: none !important; }
@@ -1479,6 +1484,18 @@
     body.free-mode #panel-mass > div:first-child { flex-wrap: wrap; gap: 6px; }
     body.free-mode #panel-mass > div:first-child > div { flex: 1 1 100%; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     body.free-mode #panel-mass > div:first-child button { min-height: 32px; padding: 3px 4px; font-size: 12px; white-space: nowrap; }
+
+    /* 내 건물 모음 */
+    #galleryBtn, #galleryAddBtn { display: none; }
+    body.free-mode #galleryBtn, body.free-mode #galleryAddBtn { display: inline-flex; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; max-height: 62vh; overflow-y: auto; padding: 2px; }
+    .gallery-item { border: 1px solid var(--line); background: var(--surface); padding: 0; text-align: left; display: flex; flex-direction: column; min-height: 0; cursor: pointer; }
+    .gallery-item img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+    .gallery-item b { font-size: 13px; padding: 6px 8px 0; }
+    .gallery-item small { font-size: 11px; color: var(--ink-muted); padding: 2px 8px 7px; font-family: var(--mono); }
+    .gallery-empty { padding: 28px 8px; text-align: center; color: var(--ink-muted); font-size: 13px; }
+    .gallery-detail img { width: 100%; display: block; border: 1px solid var(--line); }
+    .gallery-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
     #projectName, #roadSelect, #useSelect { display: none; }
     body.free-mode #useSelect { display: inline-block; min-height: 36px; }
     body.free-mode.mobile-nav-active #useSelect { font-size: 12px; padding: 3px 4px; max-width: 76px; }
@@ -1529,6 +1546,7 @@
       <span class="pill hud"><span class="hud-k">직급</span><span id="rankLabel">인턴</span></span>
       <span class="pill hud" id="starTotal">★0</span>
       <button type="button" id="notesBtn">오답노트</button>
+      <button type="button" id="galleryBtn">내 건물 모음</button>
       <button type="button" id="leaderboardBtn">순위</button>
       <button type="button" id="helpBtn" aria-label="도움말">?</button>
       <details class="settings-menu" id="settingsMenu">
@@ -1715,7 +1733,7 @@
         </div>
 
         <div id="planTray" class="plan-tray">
-        <div class="tray-head"><span id="trayHeadText">실 선택</span><span>옆으로 밀기 ›</span></div>
+        <div class="tray-head"><span id="trayHeadText">실 선택</span><button type="button" id="trayPeekBtn" class="tray-peek">엿보기 (-3)</button></div>
         <div id="trayChips" class="tray-chips"></div>
         <div class="plan-actions">
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
@@ -1878,6 +1896,12 @@
         <button type="button" class="mat-btn" data-mat="timber" title="목조">목조</button>
         <button type="button" class="mat-btn" data-mat="steel" title="철골조">철골조</button>
       </div>
+      <div class="render-season" role="group" aria-label="계절">
+        <button type="button" class="season-btn" data-season="spring">봄</button>
+        <button type="button" class="season-btn active" data-season="summer">여름</button>
+        <button type="button" class="season-btn" data-season="autumn">가을</button>
+        <button type="button" class="season-btn" data-season="winter">겨울</button>
+      </div>
       <div class="render-material" role="group" aria-label="지붕 형태">
         <button type="button" class="roof-btn" data-roof="flat">평지붕</button>
         <button type="button" class="roof-btn" data-roof="gable">박공지붕</button>
@@ -1891,6 +1915,7 @@
       </div>
       <div class="render-actions">
         <button type="button" id="renderPngBtn">투시도 PNG</button>
+        <button type="button" id="galleryAddBtn">모음에 담기</button>
         <button type="button" class="btn-submit" id="renderVideoBtn">영상 저장 (10초)</button>
       </div>
       <p id="renderStatus" class="render-status">낮에서 저녁으로 바뀌며 사람들이 로비로 드나드는 10초 장면입니다.</p>
@@ -1898,6 +1923,26 @@
   </div>
 
   <!-- 오답노트 모달: 목록 ↔ 상세(이미지 미리보기) -->
+  <div id="galleryModal" class="modal-backdrop">
+    <div class="modal-card notes-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 id="galleryTitle" style="margin:0;">내 건물 모음</h3>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="galleryBackBtn" style="display:none;">목록</button>
+          <button type="button" id="galleryCloseBtn">닫기</button>
+        </div>
+      </div>
+      <div id="galleryList" class="gallery-grid"></div>
+      <div id="galleryDetail" class="gallery-detail" style="display:none;">
+        <img id="galleryPreview" alt="저장한 건물 미리보기" />
+        <div class="gallery-actions">
+          <button type="button" class="btn-submit" id="galleryLoadBtn">이어서 짓기</button>
+          <button type="button" id="galleryPngBtn">이미지 저장</button>
+          <button type="button" id="galleryDeleteBtn">지우기</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="notesModal" class="modal-backdrop">
     <div class="modal-card notes-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -2124,7 +2169,7 @@
       conditions: [
         "[대지·법규] 남측·서측 2면 도로에 접하는 코너 대지입니다. 남측·서측 경계 각 1열은 건축할 수 없으며 최대 건축면적은 22칸입니다.",
         "[진입·외부공간] 주출입은 남서측 코너에서 접근합니다. 외부 공개 쉼터와 내부 치유정원을 각각 확보하세요.",
-        "[공간 관계] 상담·프로그램실은 재활·치유공간과 기능적으로 연계되어야 합니다. 이용자 이동의 편의와 프라이버시를 고려하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다. 1·2층은 로비·계단실에서 복도를 거쳐, 3층은 계단실에서 바로 각 실에 접근하도록 동선을 계획하세요."
+        "[공간 관계] 상담·프로그램실은 재활·치유공간과 기능적으로 연계되어야 합니다. 이용자 이동의 편의와 프라이버시를 고려하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다. 로비에서 복도를 거쳐 각 실과 계단실(코어)에 접근하도록 동선을 계획하세요."
       ],
       floors: ["1층: 주출입 로비, 안내·대기 및 공용 지원공간", "2층: 상담실과 프로그램실 등 중간층 주요 이용공간", "3층: 메인 재활·치유공간 및 관련 지원공간"]
     }
@@ -2185,7 +2230,7 @@
     stage_02_courtyard: {
       floors: [
         "1층 | 진입·지원: 현관/로비 2칸, 안내·대기 1칸, 상설전시실 2칸, 관리실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
-        "2층 | 주 이용: 기획전시실 3칸, 다목적 공방 3칸, 교육·워크숍실 2칸, 공방 준비·재료실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 주 이용: 기획전시실 3칸, 다목적 공방 3칸, 교육·워크숍실 1칸, 공방 준비·재료실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 기존 보호수목 보존, 수목 주변 휴게·전시 마당 조성(보존구역 침범 금지)"
       ],
       relations: [
@@ -2244,11 +2289,11 @@
       floors: [
         "1층 | 접수·공용: 주출입 로비 2칸, 접수·대기 2칸, 건강상담실 1칸, 운영사무실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "2층 | 상담·프로그램: 개별상담실 2칸, 집단프로그램실 2칸, 작업치료실 2칸, 치료준비·수납실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
-        "3층 | 재활·치유: 재활운동실 2칸, 물리치료실 2칸, 치료지원실 1칸, 계단실·화장실 1칸",
+        "3층 | 재활·치유: 재활운동실 2칸, 물리치료실 2칸, 치료지원실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 남서측 공개 쉼터와 별도의 내부 치유정원 확보"
       ],
       relations: [
-        "모든 실과 계단실은 1층은 로비에서, 2층은 계단실에서 복도를 거쳐, 3층은 계단실에서 바로 접근할 수 있을 것",
+        "모든 실과 계단실은 1층은 로비에서, 위층은 계단실에서 복도를 거쳐 접근할 수 있을 것",
         "접수·대기공간은 주출입구에서 쉽게 인지되고 상담실로 이어질 것",
         "개별상담실은 프라이버시와 방음 성능을 확보할 것",
         "집단프로그램실·작업치료실은 치료준비·수납실과 연계할 것",
@@ -2617,7 +2662,7 @@
     if (pill) pill.classList.toggle("hot", winStreak >= 3);
   }
 
-  function sfxPlace(h) { playTone(320 + h * 90, 0.07, "triangle", 0.045); }
+  function sfxPlace(h) { playTone(520 + h * 80, 0.06, "sine", 0.05); playTone(1040 + h * 160, 0.03, "sine", 0.015); } // '톡'(본음 + 짧은 배음)
   function sfxErase() { playTone(220, 0.07, "sine", 0.035); }
   function sfxHint() { playTone(580, 0.11, "sine", 0.045); }
   function sfxSubmit(ok) {
@@ -2703,16 +2748,16 @@
         "[3교시·코어/층수] 주전시·공방(M)은 2층으로 계획하고, 동측 배면부에 1F~2F 수직 관통 코어(S)를 배치하세요."
       ],
       extraHints: [
-        "[2교시·배치] 서측 1F 진입 로비 2칸에서 남·북 양익 2F 메인 공간으로 이어지며 중앙 보호수목 정원(G)을 품습니다.",
+        "[2교시·배치] 서측에 한 칸 내민 단층 현관 로비에서 남·북 양익 2F 메인 공간으로 이어지며 중앙 보호수목 정원(G)을 품습니다.",
         "[3교시·코어] 동측 끝단 중앙에 1F~2F 수직 관통 서브 코어(S) 2칸을 배치해 설비·계단을 집약하세요.",
-        "[2교시·복도] 중정 북측 줄을 1~2F 복도로 두어 서측 로비와 동측 코어를 잇고, 북측 전시실이 복도를 따라 열리게 하세요."
+        "[2교시·복도] 중정 북측 줄과 서측 줄을 1~2F ㄱ자 복도로 두어 서측 로비·동측 코어·남측 전시실을 모두 잇고, 북측 전시실이 복도를 따라 열리게 하세요."
       ],
       revealSummary: "2단계 핵심(서측 진입 중정형): [1교시] 서측 1열 이격·보호수목 보존 + [2교시] 서측 로비와 내부 중정 형성 + [3교시] 동측 1~2F 수직 코어(S) 및 2F 양익 메인. 로비–복도–코어로 이어지는 층별 동선이 확보됩니다.",
       target: [
         "........",
         "..MMMM..",
         "..EEEE..",
-        "..EGGS..",
+        ".EEGGS..",
         "..MMGS..",
         "..MMMM..",
         "........",
@@ -2721,8 +2766,8 @@
       heights: [
         [0,0,0,0,0,0,0,0],
         [0,0,2,2,2,2,0,0],
-        [0,0,1,2,2,2,0,0],
-        [0,0,1,0,0,2,0,0],
+        [0,0,2,2,2,2,0,0],
+        [0,1,2,0,0,2,0,0],
         [0,0,2,2,0,2,0,0],
         [0,0,2,2,2,2,0,0],
         [0,0,0,0,0,0,0,0],
@@ -2788,7 +2833,7 @@
       blindTitle: "4. [중상급] 양면도로 생활문화센터",
       title: "4. [중상급] 양면도로 생활문화센터 (동선분리형)",
       client: "단계별 과제 04 · 남측 보행도로·북측 서비스도로 양면 접도",
-      lawNote: "남측 보행광장 후퇴선(하단 2열 건축금지) · 서측 연못(💧 2칸) 보존 · 동북측 관리·코어(S) 1~2F 수직관통 / 최대 24칸",
+      lawNote: "남측 보행광장 후퇴선(하단 2열 건축금지) · 서측 연못(💧 2칸) 보존 · 북측 관리·코어(S) 1~2F 수직관통 / 최대 24칸",
       maxFootprint: 24,
       restrictedRows: [6, 7],
       restrictedCols: [],
@@ -2798,19 +2843,19 @@
       baseHints: [
         "[1교시·법규] 남측 보행도로 공개공지(하단 2열)와 서측 기존 연못(💧)을 보존하며, 최대 건축면적 24칸 이내로 계획합니다.",
         "[2교시·동선] 방문객 주진입(로비)은 남측 보행도로변에, 관리·지원(서브/코어)은 북측 서비스도로변에 서로 닿지 않게 분리 배치합니다. 로비에서 복도(진입·동선 조닝)를 거쳐 코어와 각 실로 이어지게 하세요.",
-        "[3교시·코어/위계] 주 문화공간(M)은 2층 볼륨으로 계획하고, 북동측 관리·코어(S)를 1F~2F 동일 위치에서 수직 관통시키세요."
+        "[3교시·코어/위계] 주 문화공간(M)은 2층 볼륨으로 계획하고, 북측 관리·코어(S)를 1F~2F 동일 위치에서 수직 관통시키세요."
       ],
       extraHints: [
-        "[2교시·배치] 북측 서비스도로변에 1~2F 서브/코어(S), 그 아래 완충 정원(G), 남측에 2F 메인과 1F 진입 로비(E)가 놓입니다.",
+        "[2교시·배치] 북측 서비스도로변에 1~2F 서브/코어(S), 그 앞 줄에 1~2F 복도, 남측에 2F 메인과 1F 진입 로비(E), 서측 연못 옆에 완충 정원(G)이 놓입니다.",
         "[2교시·결합] 남측 로비는 메인 문화공간과 직접 맞닿아 방문객이 관리구역을 거치지 않고 진입하게 합니다.",
-        "[2교시·복도] 동측 끝 줄에 1~2F 복도를 세워 남측 로비와 북측 코어를 잇되, 로비 자체는 코어와 직접 닿지 않게 합니다."
+        "[2교시·복도] 코어 앞 줄과 동측 끝 줄을 1~2F ㄱ자 복도로 이어 남측 로비와 북측 코어를 잇되, 로비 자체는 코어와 직접 닿지 않게 합니다."
       ],
-      revealSummary: "4단계 핵심(양면도로 동선분리형): [1교시] 남측 공개공지·서측 연못 보존 + [2교시] 보행·관리 동선 분리 및 완충녹지 + [3교시] 2F 주실과 북동측 1~2F 수직 코어(S). 로비–복도–코어로 이어지는 층별 동선이 확보됩니다.",
+      revealSummary: "4단계 핵심(양면도로 동선분리형): [1교시] 남측 공개공지·서측 연못 보존 + [2교시] 보행·관리 동선 분리 및 완충녹지 + [3교시] 2F 주실과 북측 1~2F 수직 코어(S). 로비–복도–코어로 이어지는 층별 동선이 확보됩니다.",
       target: [
         "..SSSS..",
-        "..GGGE..",
-        "..MMME..",
-        "..MMME..",
+        ".GSEEE..",
+        ".GMMME..",
+        ".GMMME..",
         "..GEEE..",
         "........",
         "........",
@@ -2818,7 +2863,7 @@
       ],
       heights: [
         [0,0,2,2,2,2,0,0],
-        [0,0,0,0,0,2,0,0],
+        [0,0,2,2,2,2,0,0],
         [0,0,2,2,2,2,0,0],
         [0,0,2,2,2,2,0,0],
         [0,0,0,1,1,1,0,0],
@@ -2852,7 +2897,7 @@
       extraHints: [
         "[3교시·평면] 서측 배면 중앙 1~3F 수직 코어(S), 그 전면에서 동측 수변까지 열린 1F 진입 로비(E), 남·북 양익 3F 메인 공간이 감싸고 동측에 수변 정원이 펼쳐집니다.",
         "[2교시·동선] 중앙 진입 로비가 서측 코어 및 남·북 메인 매스와 모두 맞닿아 메인을 가로지르지 않고 코어로 접근할 수 있습니다.",
-        "[2교시·복도] 로비 북측 칸을 2~3F까지 복도로 올려 서측 코어와 양익 상부 매스를 연결합니다."
+        "[2교시·복도] 코어 바로 앞(동측) 두 칸을 2~3F까지 복도로 올려 서측 코어와 남·북 양익 상부 매스를 모두 연결합니다."
       ],
       revealSummary: "5단계 핵심(동측 수변조망형): [1교시] 동측 수변 한계선 준수 + [2교시] 동측 수변광장·로비-코어 직결 + [3교시] 서측 1F~3F 수직코어 및 남·북 양익 3F 조망 매스. 로비–복도–코어로 이어지는 층별 동선이 확보됩니다.",
       target: [
@@ -2869,7 +2914,7 @@
         [0,0,0,0,0,0,0,0],
         [0,3,3,3,0,0,0,0],
         [0,3,3,1,0,0,0,0],
-        [0,3,1,1,0,0,0,0],
+        [0,3,3,1,0,0,0,0],
         [0,3,3,3,0,0,0,0],
         [0,3,3,3,0,0,0,0],
         [0,0,0,0,0,0,0,0],
@@ -2901,7 +2946,7 @@
       extraHints: [
         "[2교시·외부] 중앙 2×2 영역을 내부 치유 정원(G)으로 비우고, 남측 도로변에도 전면 정원을 둡니다.",
         "[3교시·층수] 남측 1F 진입부 → 중정 좌우 2F 메인 → 북동측 상부 3F 메인 및 1~3F 수직 코어(S)로 3단계 단면 위계를 구성하세요.",
-        "[2교시·복도] 동측 안쪽 줄을 1~2F 복도로 두어 로비에서 북동측 코어까지 이어지게 합니다."
+        "[2교시·복도] 동측 안쪽 줄을 복도로 두고 북쪽 끝 칸은 3F까지 올려 로비에서 북동측 코어와 3층 재활실까지 잇습니다. 로비는 남측 정원 쪽으로 한 칸 내밉니다."
       ],
       revealSummary: "6단계 핵심(서·남 코너 이중중정형): [1교시] 서·남 2면 후퇴선 준수 + [2교시] 코너 마당·내부 치유중정 + [3교시] 북동측 1~3F 수직코어 및 남서→북동 단면 상승. 로비–복도–코어로 이어지는 층별 동선이 확보됩니다.",
       target: [
@@ -2909,17 +2954,17 @@
         "..MMGGEM",
         "..MMGGEM",
         "..MMEEEM",
-        "..GGGGGG",
+        "..GGEGGG",
         "........",
         "........",
         "........"
       ],
       heights: [
         [0,0,3,3,3,3,3,3],
-        [0,0,2,2,0,0,2,2],
-        [0,0,2,2,0,0,2,2],
-        [0,0,2,2,1,1,2,2],
-        [0,0,0,0,0,0,0,0],
+        [0,0,2,2,0,0,3,3],
+        [0,0,2,2,0,0,2,3],
+        [0,0,2,2,2,2,2,2],
+        [0,0,0,0,1,0,0,0],
         [0,0,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0]
@@ -3116,14 +3161,12 @@
       return `${ns}${ew}`;
     };
 
+    // 바꾼 말은 번호 표식으로 잠가 두고 마지막에 되돌림(이미 바꾼 '남서측' 안의 '서측'을 다시 바꾸지 않게)
+    const done = [];
+    const keep = (w) => { done.push(w); return `\u0001${done.length - 1}\u0002`; };
     let out = txt;
-    out = out.replace(/(북동|북서|남동|남서|동북|서북|동남|서남)(측|쪽|코너|부)/g, (_, pair, suf) => {
-      return `@@CMP_${mapCompound(pair[0], pair[1])}${suf}@@`;
-    });
-
-    out = out.replace(/(북|남|동|서)(측|쪽|단)/g, (_, d, suf) => {
-      return `@@DIR_${mapSingleDir(d)}${suf}@@`;
-    });
+    out = out.replace(/(북동|북서|남동|남서|동북|서북|동남|서남)(측|쪽|코너|부)/g, (_, pair, suf) => keep(`${mapCompound(pair[0], pair[1])}${suf}`));
+    out = out.replace(/(북|남|동|서)(측|쪽|단)/g, (_, d, suf) => keep(`${mapSingleDir(d)}${suf}`));
 
     const botDir = mapSingleDir("남");
     const topDir = mapSingleDir("북");
@@ -3131,16 +3174,16 @@
     const rightDir = mapSingleDir("동");
 
     out = out
-      .replace(/최하단/g, `@@EDGE_${botDir}측 끝단@@`)
-      .replace(/하단/g, `@@EDGE_${botDir}측@@`)
-      .replace(/최상단/g, `@@EDGE_${topDir}측 끝단@@`)
-      .replace(/상단/g, `@@EDGE_${topDir}측@@`)
-      .replace(/최좌측/g, `@@EDGE_${leftDir}측 끝단@@`)
-      .replace(/좌측/g, `@@EDGE_${leftDir}측@@`)
-      .replace(/최우측/g, `@@EDGE_${rightDir}측 끝단@@`)
-      .replace(/우측/g, `@@EDGE_${rightDir}측@@`);
+      .replace(/최하단/g, () => keep(`${botDir}측 끝단`))
+      .replace(/하단/g, () => keep(`${botDir}측`))
+      .replace(/최상단/g, () => keep(`${topDir}측 끝단`))
+      .replace(/상단/g, () => keep(`${topDir}측`))
+      .replace(/최좌측/g, () => keep(`${leftDir}측 끝단`))
+      .replace(/좌측/g, () => keep(`${leftDir}측`))
+      .replace(/최우측/g, () => keep(`${rightDir}측 끝단`))
+      .replace(/우측/g, () => keep(`${rightDir}측`));
 
-    out = out.replace(/@@(CMP|DIR|EDGE)_([^@]+)@@/g, "$2");
+    out = out.replace(/\u0001(\d+)\u0002/g, (_, i) => done[Number(i)]);
     return out;
   }
 
@@ -3699,6 +3742,13 @@
   }
 
   let bestScores = storageGet("arch_mock_scores", {});
+  // 기준 배치를 바꾼 과제(2·4·5·6단계)는 예전 정답 기준 점수라 한 번만 초기화. 메모·스냅샷·오답노트는 유지
+  const LAYOUT_VERSION = 2;
+  if (storageGet("arch_mock_layout_version", 1) < LAYOUT_VERSION) {
+    ["stage_02_courtyard", "stage_04_separation", "stage_05_pilotis", "stage_06_dual_court"].forEach((id) => { delete bestScores[id]; });
+    storageSet("arch_mock_scores", bestScores);
+    storageSet("arch_mock_layout_version", LAYOUT_VERSION);
+  }
   let playerNick = storageGet("arch_mock_nick", "내 기록");
   let importedRivals = storageGet("arch_mock_rivals", []);
   const MAX_TRUST = 5;
@@ -4707,7 +4757,8 @@
       const nameOf = (c) => opts.get(c.programs?.[f])?.name || "";
       const isStair = (c) => (major ? /계단/.test(nameOf(c)) : c.floors[f] === "sub");
       const isRoot = (c) => (f === 0 ? isLobbyCell(c) : isStair(c));
-      const isCirc = (c) => c.floors[f] === "entry" || (f > 0 && isStair(c));
+      // 계단실은 어느 층에서나 동선 공간(1층은 로비에서 이어져야 함 — 출발점은 여전히 로비)
+      const isCirc = (c) => c.floors[f] === "entry" || isStair(c);
       const reached = new Set();
       const q = [];
       built.forEach(([y, x]) => { if (isRoot(grid[y][x])) { reached.add(y * GRID_SIZE + x); q.push([y, x]); } });
@@ -4894,9 +4945,13 @@
   }
 
   function updatePeekButton() {
-    const b = document.getElementById("peekBtn");
-    b.disabled = peekUsed;
-    b.textContent = peekUsed ? "엿보기 사용함" : "엿보기 (-3)";
+    // 지문 카드와 휴대폰 도구판, 두 곳의 엿보기 버튼을 같이 갱신
+    ["peekBtn", "trayPeekBtn"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.disabled = peekUsed;
+      b.textContent = peekUsed ? "엿보기 사용함" : "엿보기 (-3)";
+    });
   }
 
   function targetCellsFor(st) {
@@ -4910,6 +4965,8 @@
 
   function startPeek() {
     if (peekUsed) return;
+    // 휴대폰에서 지문 탭에서 눌러도 도면이 보이게 도면 배치로 넘어가서 보여 줌
+    if (document.body.classList.contains("mobile-nav-active") && document.body.dataset.mobileView !== "plan") setMobileView("plan");
     peekUsed = true;
     updatePeekButton();
     sfxHint();
@@ -5570,6 +5627,15 @@
   if (!ROOF_NAMES[renderRoof]) renderRoof = "flat";
   let renderMaterial = storageGet("arch_mock_render_material", "concrete");
   const VIEW_NAMES = ["도로 쪽 정면", "왼쪽에서", "뒤쪽에서", "오른쪽에서"];
+  // 계절: 나무·잔디 색, 겨울 지붕 눈, 흩날리는 꽃잎·낙엽·눈송이
+  const SEASONS = {
+    spring: { name: "봄", leaves: ["#f2b8c6", "#f7d6de", "#e49ab0"], lawn: "#c4dcaa", ground: "#e6e2d6", fall: { color: ["#f3a9bd", "#f7c9d4", "#ee93ab"], n: 55, speed: 26, size: 4 } },
+    summer: { name: "여름", leaves: ["#5f8f5a", "#79a86f", "#4d7a49"], lawn: "#b9d3a4", ground: "#e3dfd4", fall: null },
+    autumn: { name: "가을", leaves: ["#d9822b", "#eab04a", "#b5532c"], lawn: "#d2c792", ground: "#e5ddcf", fall: { color: ["#d9822b", "#c2542c", "#e8b04a"], n: 26, speed: 34, size: 4 } },
+    winter: { name: "겨울", leaves: null, lawn: "#eef2f5", ground: "#edf0f2", fall: { color: ["#ffffff"], n: 70, speed: 40, size: 2.4 } }
+  };
+  let renderSeason = storageGet("arch_mock_render_season", "summer");
+  if (!SEASONS[renderSeason]) renderSeason = "summer";
   const renderView = { turn: 0, low: false };
   if (!MATERIAL_NAMES[renderMaterial]) renderMaterial = "concrete";
   const renderCanvas = document.getElementById("renderCanvas");
@@ -5613,7 +5679,7 @@
       if (clearS) doors.push({ x: cell.c + 0.5, y: cell.r + 1.15, side: "S", score: cell.r - 0.5 });
     });
     doors.sort((a, b) => b.score - a.score);
-    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial, roof: renderRoof, low: renderView.low };
+    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial, roof: renderRoof, low: renderView.low, season: renderSeason };
   }
 
   // buildT가 있으면 공사 장면: 1~5.6초 골조가 층·칸 순서로 올라가고, 1.6초 뒤 외장이 따라 붙음, 7.2초 준공
@@ -5646,7 +5712,7 @@
       scene._pieces.forEach((p) => state.set(`${p.cell.r},${p.cell.c},${p.f}`, buildT >= p.doneAt ? 2 : buildT >= p.frameAt ? 1 : 0));
       const prog = new Map();
       scene._pieces.forEach((p) => prog.set(`${p.cell.r},${p.cell.c},${p.f}`, Math.min(1, Math.max(0, (buildT - p.frameAt) / (p.doneAt - p.frameAt)))));
-      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), orig: cell.floors, prog: cell.floors.map((_, f) => prog.get(`${cell.r},${cell.c},${f}`) || 0), floors: cell.floors.map((z, f) => { if (z === "garden") return buildT >= 7.2 ? z : null; const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
+      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), orig: cell.floors, prog: cell.floors.map((_, f) => prog.get(`${cell.r},${cell.c},${f}`) || 0), floors: cell.floors.map((z, f) => { if (z === "garden") return f > 0 && state.get(`${cell.r},${cell.c},${f - 1}`) === 2 ? z : null; /* 옥상정원은 아래층이 끝나는 순간 깔림(그 전엔 골조 슬래브) */ const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
       const byKey = new Map(list.map((cell) => [`${cell.r},${cell.c}`, cell]));
       at = (cc, rr, f) => isBuilt(byKey.get(`${rr},${cc}`)?.floors[f]);
       const ps = scene._pieces, framed = ps.filter((p) => buildT >= p.frameAt), done = ps.filter((p) => buildT >= p.doneAt).length;
@@ -5660,9 +5726,10 @@
     g.addColorStop(1, hexMix("#efebe2", "#3b3a4a", dusk));
     c.fillStyle = g; c.fillRect(0, 0, W, H);
 
+    const SEA = SEASONS[scene.season] || SEASONS.summer;
     // 바닥 · 보도 · 도로
-    rect(-4, -4, 12.5, 12.5, 0, col("#e3dfd4"));
-    rect(-1.2, -1.2, 9.2, 9.2, 0, col("#e6e2d8"));
+    rect(-4, -4, 12.5, 12.5, 0, col(SEA.ground));
+    rect(-1.2, -1.2, 9.2, 9.2, 0, col(scene.season === "winter" ? "#f0f3f5" : "#e6e2d8"));
     const ROAD = { E: [9.2, -4, 11.6, 12.5], S: [-4, 9.2, 12.5, 11.6], W: [-3.6, -4, -1.2, 12.5], N: [-4, -3.6, 12.5, -1.2] };
     scene.roads.forEach((d) => {
       const [x0, y0, x1, y1] = ROAD[d];
@@ -5689,12 +5756,12 @@
         }
       });
     });
-    rect(-0.2, -0.2, 8.2, 8.2, 0, col("#efece5"), "rgba(22,24,28,0.25)");
+    rect(-0.2, -0.2, 8.2, 8.2, 0, col(scene.season === "winter" ? "#f6f8f9" : "#efece5"), "rgba(22,24,28,0.25)");
 
     // 외부공간: 잔디 · 연못 · 건축 금지대 포장
     list.forEach((cell) => {
       if (cell.pond) rect(cell.c + 0.04, cell.r + 0.04, cell.c + 0.96, cell.r + 0.96, 0.01, col("#7fb3d8"), "rgba(61,127,192,0.6)");
-      else if (cell.garden && !cell.floors.some(Boolean)) rect(cell.c, cell.r, cell.c + 1, cell.r + 1, 0.01, col("#b9d3a4"));
+      else if (cell.garden && !cell.floors.some(Boolean)) rect(cell.c, cell.r, cell.c + 1, cell.r + 1, 0.01, col(SEA.lawn));
       else if (cell.restricted) rect(cell.c, cell.r, cell.c + 1, cell.r + 1, 0.005, col("#e5dfd2"));
     });
 
@@ -5720,7 +5787,17 @@
       c.fillStyle = "rgba(40,44,52,0.18)"; c.beginPath(); c.ellipse(base[0] + 12, base[1] + 2, r * 1.1, r * 0.45, 0, 0, 7); c.fill();
       line(base, P(gx, gy, z + 0.6 * h), col("#6b5442"), 2.2);
       const k = P(gx, gy, z + 0.95 * h), sway = Math.sin(t * 1.3 + gx) * 1.2;
-      [["#5f8f5a", 0, 0, 1], ["#79a86f", -0.35 * r, -0.25 * r, 0.7], ["#4d7a49", 0.3 * r, 0.15 * r, 0.75]].forEach(([cc, dx, dy, sc]) => {
+      if (!SEA.leaves) {
+        // 겨울: 앙상한 가지 + 가지 위 눈
+        const top = P(gx, gy, z + 0.6 * h);
+        [[-0.55, -0.9], [0.5, -0.95], [-0.2, -1.25], [0.25, -1.15]].forEach(([dx, dy]) => {
+          const e = [top[0] + dx * r, top[1] + dy * r * 0.9];
+          line(top, e, col("#6b5442"), 1.4);
+          c.fillStyle = "rgba(255,255,255,0.9)"; c.beginPath(); c.arc(e[0], e[1] - 1, 1.8, 0, 7); c.fill();
+        });
+        return;
+      }
+      [[SEA.leaves[0], 0, 0, 1], [SEA.leaves[1], -0.35 * r, -0.25 * r, 0.7], [SEA.leaves[2], 0.3 * r, 0.15 * r, 0.75]].forEach(([cc, dx, dy, sc]) => {
         c.fillStyle = col(cc); c.beginPath(); c.arc(k[0] + dx + sway, k[1] + dy, r * sc, 0, 7); c.fill();
       });
     };
@@ -5937,19 +6014,23 @@
         if (!at(cell.c + 1, cell.r, f)) facade(cell, f, "R");
         if (!isBuilt(cell.floors[f + 1])) {
           const z1 = (f + 1) * FH, pz = z1 + 0.09;
-          const R = cell.floors[f] === "frame" ? ROOF_STYLE.frame : ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
+          // 공사 중 임시 지붕(위층이 더 올라갈 칸)은 맨 콘크리트 슬래브로. 옥상녹화·태양광·설비·경사지붕은 진짜 최상층에만
+          const provisional = cell.floors[f] === "frame" || !!(cell.orig && isBuilt(cell.orig[f + 1]));
+          const R = provisional ? ROOF_STYLE.frame : ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
           const roofGarden = cell.floors[f + 1] === "garden";
           // 경사지붕은 그 칸의 진짜 최상층에만. 위에 다시 층이 있는 빈 층(보이드·필로티 아래)은 평슬래브
-          if (!roofGarden && cell.floors[f] !== "frame" && f === h - 1 && scene.roof && scene.roof !== "flat") { pitchedRoof(cell, f, z1); continue; }
-          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(roofGarden ? "#a9c98c" : R.top), "#2c3038");
+          if (!roofGarden && !provisional && f === h - 1 && scene.roof && scene.roof !== "flat") { pitchedRoof(cell, f, z1); continue; }
+          const snowy = scene.season === "winter" && !(build && build.site);
+          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(roofGarden ? (snowy ? "#eef2f5" : SEA.lawn) : R.top), "#2c3038");
           if (roofGarden) {
             // 옥상정원: 잔디 + 데크 띠 + 작은 나무(칸마다 번갈아)
             poly([P(cell.c, cell.r + 0.72, z1 + 0.003), P(cell.c + 1, cell.r + 0.72, z1 + 0.003), P(cell.c + 1, cell.r + 1, z1 + 0.003), P(cell.c, cell.r + 1, z1 + 0.003)], col("#b48a5a"), "rgba(90,62,36,0.6)", 0.6);
             if ((cell.c + cell.r) % 2 === 0) tree(cell.c + 0.45, cell.r + 0.4, 9, z1, 0.55);
           } else roofTexture(cell, z1, R);
+          if (snowy && !roofGarden) rect(cell.c + 0.06, cell.r + 0.06, cell.c + 0.94, cell.r + 0.94, z1 + 0.012, "rgba(250,252,255,0.88)");
           if (!at(cell.c, cell.r + 1, f)) poly([P(cell.c, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c, cell.r + 1, pz)], col(R.parapetF), "#2c3038", 0.7);
           if (!at(cell.c + 1, cell.r, f)) poly([P(cell.c + 1, cell.r, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c + 1, cell.r, pz)], col(R.parapetR), "#2c3038", 0.7);
-          if (cell.floors[f] === "sub" && !roofBox && !roofGarden && f === h - 1) {
+          if (cell.floors[f] === "sub" && !roofBox && !roofGarden && f === h - 1 && !provisional) {
             roofBox = true;
             const m = 0.25, bh = 0.35;
             poly([P(cell.c + m, cell.r + 1 - m, z1), P(cell.c + 1 - m, cell.r + 1 - m, z1), P(cell.c + 1 - m, cell.r + 1 - m, z1 + bh), P(cell.c + m, cell.r + 1 - m, z1 + bh)], col("#a9a69e"), "#2c3038", 0.7);
@@ -5989,6 +6070,52 @@
       }
     }
 
+    // 이용자 더하기(준공 뒤): 자전거, 강아지 산책, 정원 벤치
+    if (!build || build.t > 8.4) {
+      const bike = (gx, gy, color, dir) => {
+        const p = P(gx, gy, 0), w1 = [p[0] - 6 * dir, p[1] - 3], w2 = [p[0] + 6 * dir, p[1] - 3];
+        c.fillStyle = "rgba(40,44,52,0.18)"; c.beginPath(); c.ellipse(p[0] + 4, p[1] + 1, 9, 2, 0, 0, 7); c.fill();
+        c.strokeStyle = col("#2c3038"); c.lineWidth = 1.3;
+        [w1, w2].forEach((w) => { c.beginPath(); c.arc(w[0], w[1], 3.4, 0, 7); c.stroke(); });
+        line(w1, [p[0], p[1] - 9], col("#2c3038"), 1.3); line(w2, [p[0], p[1] - 9], col("#2c3038"), 1.3);
+        c.fillStyle = col(color); c.fillRect(p[0] - 2.5, p[1] - 19, 5, 10);
+        c.beginPath(); c.arc(p[0] + dir, p[1] - 22, 3, 0, 7); c.fill();
+      };
+      for (let n = 0; n < 2; n++) {
+        const y = ((t * 1.5 + n * 5.7) % 13) - 2.5;
+        bike(9.05, n ? 10.5 - y : y, ["#cf3a2c", "#2e6b5a"][n], n ? -1 : 1);
+      }
+      // 강아지 산책: 사람 앞에서 강아지가 종종걸음
+      const wy = ((t * 0.4 + 3) % 12) - 2;
+      person(8.55, wy, "#6a5a8a", 2.2);
+      const dp = P(8.55, wy + 0.45, 0), hop = Math.abs(Math.sin(t * 14)) * 1.2, hp = P(8.55, wy, 0);
+      line([hp[0] + 2, hp[1] - 9], [dp[0], dp[1] - 4 - hop], "rgba(40,44,52,0.6)", 0.8);
+      c.fillStyle = col("#b07a45"); c.beginPath(); c.ellipse(dp[0], dp[1] - 3 - hop, 4.2, 2.4, 0, 0, 7); c.fill();
+      c.beginPath(); c.arc(dp[0] + 3.6, dp[1] - 5.5 - hop, 2.1, 0, 7); c.fill();
+      // 정원 벤치에 앉은 사람(나무가 없는 정원 칸, 최대 3곳)
+      list.filter((cell) => cell.garden && !cell.floors.some(Boolean) && !cell.pond && !cell.tree && (cell.c * 3 + cell.r) % 2 !== 0).slice(0, 3).forEach((cell, i) => {
+        const bx = cell.c + 0.5, by = cell.r + 0.62;
+        rect(bx - 0.28, by - 0.07, bx + 0.28, by + 0.07, 0.12, col("#a87a48"), "#2c3038");
+        const sp = P(bx + (i % 2 ? 0.1 : -0.1), by, 0.12);
+        c.fillStyle = col(PEOPLE[(i + 3) % PEOPLE.length]); c.fillRect(sp[0] - 2.5, sp[1] - 9, 5, 8);
+        c.beginPath(); c.arc(sp[0], sp[1] - 12, 3, 0, 7); c.fill();
+      });
+    }
+
+    // 흩날리는 꽃잎 · 낙엽 · 눈송이
+    if (SEA.fall) {
+      const F2 = SEA.fall;
+      for (let i = 0; i < F2.n; i++) {
+        const s1 = ((i * 9301 + 49297) % 233280) / 233280, s2 = ((i * 4271 + 1033) % 997) / 997;
+        const y = ((s2 * H + t * F2.speed * (0.7 + s1 * 0.6)) % (H + 20)) - 10;
+        const x = (s1 * W + Math.sin(t * 1.6 + i) * 22 + t * 8) % W;
+        c.fillStyle = F2.color[i % F2.color.length];
+        c.globalAlpha = 0.85;
+        c.beginPath(); c.ellipse(x, y, F2.size, F2.size * (scene.season === "winter" ? 1 : 0.55), t * 2 + i, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+
     // 방위표 · 제목
     const NV = { N: [4, -2.2], E: [10.8, 4], S: [4, 10.8], W: [-2.2, 4] }[scene.north];
     const np = P(NV[0], NV[1], 0);
@@ -6018,9 +6145,66 @@
   const BUILD_END = 8; // 7.2초 준공 표시 → 8초부터 이용 장면
   const videoSec = () => (renderVideoMode === "build" ? BUILD_END + VIDEO_SEC : VIDEO_SEC);
   const videoLabel = () => `영상 저장 (${Math.round(videoSec())}초)`;
+  const RENDER_BRAND = "1KAN ARCHITECT";
+  const todayLabel = () => { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
   function drawRenderAt(scene, t) {
     if (renderVideoMode === "build" && t < BUILD_END) drawRenderFrame(scene, t, 0, t);
     else { const u = renderVideoMode === "build" ? t - BUILD_END : t; drawRenderFrame(scene, u, duskAt(u)); }
+    if (renderVideoMode === "build" && t >= 7.2 && t < BUILD_END + 0.6) drawCompletionStamp(t - 7.2);
+    const dur = videoSec();
+    if (t > dur - 1.8) drawEndCard(scene, clamp01((t - (dur - 1.8)) / 0.5));
+  }
+
+  // 준공 순간: 도장이 '쿵' 찍히고 종이 꽃가루가 흩날림(0.8초 + 이용 장면 초반까지 잔상)
+  function drawCompletionStamp(k) {
+    const c = rctx, W = RENDER_W, H = RENDER_H;
+    const fade = k < 1.0 ? 1 : clamp01(1 - (k - 1.0) / 0.4);
+    const COLORS = ["#cf3a2c", "#f2b21b", "#3f7a5a", "#366ca8", "#eb9e38", "#ffffff"];
+    c.save();
+    for (let i = 0; i < 70; i++) {
+      const seed = (i * 9301 + 49297) % 233280 / 233280, seed2 = (i * 4271 + 1033) % 997 / 997;
+      const x = W * (0.15 + 0.7 * seed) + Math.sin(k * 6 + i) * 18;
+      const y = -20 + (k * (260 + seed2 * 220)) + seed2 * 60;
+      c.globalAlpha = fade;
+      c.translate(x, y); c.rotate(k * 8 + i);
+      c.fillStyle = COLORS[i % COLORS.length]; c.fillRect(-5, -3, 10, 6);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    // 도장: 살짝 크게 시작해 제자리에 '쿵'
+    const pop = k < 0.22 ? 1.6 - 0.6 * (k / 0.22) : 1, cx = W / 2, cy = H * 0.3;
+    c.globalAlpha = fade * 0.92;
+    c.translate(cx, cy); c.rotate(-0.14); c.scale(pop, pop);
+    c.strokeStyle = "#cf3a2c"; c.fillStyle = "rgba(255,250,245,0.82)";
+    c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 74, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 63, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "#cf3a2c"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `800 44px ${FONT_SANS}`; c.fillText("준공", 0, -6);
+    c.font = `600 13px ${FONT_MONO}`; c.fillText(todayLabel(), 0, 32);
+    c.restore();
+  }
+
+  // 마지막 장면: 프로젝트 이름 · 날짜 · 재질이 적힌 카드(블로그·SNS에 바로 올리기 좋게)
+  function drawEndCard(scene, k) {
+    const c = rctx, W = RENDER_W, H = RENDER_H;
+    c.save();
+    c.fillStyle = `rgba(22,24,28,${0.38 * k})`; c.fillRect(0, 0, W, H);
+    const bw = 620, bh = 190, bx = (W - bw) / 2, by = (H - bh) / 2 + (1 - k) * 24;
+    c.globalAlpha = k;
+    c.fillStyle = "#fbfaf7"; c.fillRect(bx, by, bw, bh);
+    c.strokeStyle = "#16181c"; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
+    c.fillStyle = "#cf3a2c"; c.fillRect(bx, by, 8, bh);
+    c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillStyle = "#16181c";
+    c.font = `600 13px ${FONT_MONO}`; c.fillText(renderVideoMode === "build" ? "COMPLETED" : "MY BUILDING", bx + 36, by + 42);
+    let title = (scene && scene.title) || "나의 건축";
+    c.font = `800 36px ${FONT_SANS}`;
+    while (c.measureText(title).width > bw - 72 && title.length > 4) title = title.slice(0, -2) + "…";
+    c.fillText(title, bx + 36, by + 92);
+    c.font = `500 17px ${FONT_SANS}`; c.fillStyle = "#4a4d54";
+    c.fillText(`${todayLabel()} ${renderVideoMode === "build" ? "준공" : ""} · ${MATERIAL_NAMES[scene?.material] || ""} · ${(SEASONS[scene?.season] || SEASONS.summer).name}`, bx + 36, by + 128);
+    c.font = `600 12px ${FONT_MONO}`; c.fillStyle = "#16181c"; c.textAlign = "right";
+    c.fillText(RENDER_BRAND, bx + bw - 28, by + bh - 24);
+    c.restore();
   }
 
   // 프레임 단위 인코딩(WebCodecs): 폰이 느려도 300장 × 1/30초 = 정확히 10초.
@@ -6271,6 +6455,17 @@
     applyVideoMode();
   }));
   applyVideoMode();
+
+  document.querySelectorAll(".season-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.season === renderSeason);
+    btn.addEventListener("click", () => {
+      if (renderRecording) return;
+      renderSeason = btn.dataset.season;
+      storageSet("arch_mock_render_season", renderSeason);
+      if (renderScene) renderScene.season = renderSeason;
+      document.querySelectorAll(".season-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
 
   document.getElementById("renderCloseBtn").addEventListener("click", closeRenderModal);
   document.getElementById("renderPngBtn").addEventListener("click", saveRenderPng);
@@ -7090,6 +7285,7 @@
   document.getElementById("newRandomBtn").addEventListener("click", () => generateRandomExamStage(false));
   document.getElementById("weakRandomBtn").addEventListener("click", () => generateRandomExamStage(true));
   document.getElementById("peekBtn").addEventListener("click", startPeek);
+  document.getElementById("trayPeekBtn").addEventListener("click", startPeek);
 
   stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
   document.getElementById("closeModalBtn").addEventListener("click", () => {
@@ -7389,6 +7585,87 @@
   });
   // 자유 설계는 합격 조건 없이 언제든 투시도·영상
   document.getElementById("openRender3DBtn").addEventListener("click", (e) => { e.stopImmediatePropagation(); openRenderModal(); }, true);
+
+
+  // ===== 내 건물 모음(최근 24개, 이 브라우저에 저장) =====
+  const GALLERY_KEY = "arch_free_gallery", GALLERY_MAX = 24;
+  let gallery = storageGet(GALLERY_KEY, []);
+  if (!Array.isArray(gallery)) gallery = [];
+  let galleryOpenId = null;
+  function saveGallery() {
+    // 저장 공간이 모자라면 오래된 것부터 줄여 다시 시도
+    for (;;) {
+      try { localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery)); return true; }
+      catch (_) { if (gallery.length <= 1) return false; gallery.shift(); }
+    }
+  }
+  function addToGallery() {
+    if (!renderScene) return;
+    const thumb = document.createElement("canvas"); thumb.width = 384; thumb.height = 216;
+    thumb.getContext("2d").drawImage(renderCanvas, 0, 0, 384, 216);
+    const full = document.createElement("canvas"); full.width = 960; full.height = 540;
+    full.getContext("2d").drawImage(renderCanvas, 0, 0, 960, 540);
+    gallery.push({
+      id: Date.now().toString(36), name: FREE_STAGE.title, date: todayLabel(), material: renderMaterial, roof: renderRoof, season: renderSeason, use: buildingUse,
+      roads: FREE_STAGE.frontageDirs, grid: JSON.parse(JSON.stringify(gridState)),
+      thumb: thumb.toDataURL("image/jpeg", 0.8), image: full.toDataURL("image/jpeg", 0.82)
+    });
+    if (gallery.length > GALLERY_MAX) gallery = gallery.slice(-GALLERY_MAX);
+    const ok = saveGallery();
+    showToast(ok ? `'${FREE_STAGE.title}'을(를) 내 건물 모음에 담았습니다.` : "저장 공간이 부족해 담지 못했습니다.");
+  }
+  function renderGalleryList() {
+    const list = document.getElementById("galleryList");
+    document.getElementById("galleryDetail").style.display = "none";
+    document.getElementById("galleryBackBtn").style.display = "none";
+    list.style.display = "";
+    document.getElementById("galleryTitle").textContent = `내 건물 모음 (${gallery.length})`;
+    if (!gallery.length) { list.innerHTML = '<div class="gallery-empty">아직 담은 건물이 없습니다. 투시도 창에서 ‘모음에 담기’를 눌러 보세요.</div>'; return; }
+    list.innerHTML = "";
+    [...gallery].reverse().forEach((g) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "gallery-item";
+      const img = document.createElement("img"); img.src = g.thumb; img.alt = g.name;
+      const name = document.createElement("b"); name.textContent = g.name;
+      const meta = document.createElement("small"); meta.textContent = [g.date, USES[g.use]?.[0], MATERIAL_NAMES[g.material], ROOF_NAMES[g.roof], (SEASONS[g.season] || SEASONS.summer).name].filter(Boolean).join(" · ");
+      b.append(img, name, meta);
+      b.addEventListener("click", () => openGalleryItem(g.id));
+      list.appendChild(b);
+    });
+  }
+  function openGalleryItem(id) {
+    const g = gallery.find((x) => x.id === id); if (!g) return;
+    galleryOpenId = id;
+    document.getElementById("galleryList").style.display = "none";
+    document.getElementById("galleryDetail").style.display = "";
+    document.getElementById("galleryBackBtn").style.display = "";
+    document.getElementById("galleryTitle").textContent = g.name;
+    document.getElementById("galleryPreview").src = g.image || g.thumb;
+  }
+  document.getElementById("galleryBtn").addEventListener("click", () => { renderGalleryList(); document.getElementById("galleryModal").classList.add("open"); setMobileMenu(false); });
+  document.getElementById("galleryCloseBtn").addEventListener("click", () => document.getElementById("galleryModal").classList.remove("open"));
+  document.getElementById("galleryBackBtn").addEventListener("click", renderGalleryList);
+  document.getElementById("galleryAddBtn").addEventListener("click", addToGallery);
+  document.getElementById("galleryLoadBtn").addEventListener("click", () => {
+    const g = gallery.find((x) => x.id === galleryOpenId); if (!g) return;
+    const fresh = createEmptyGrid();
+    gridState = fresh.map((row, y) => row.map((cell, x) => ({ ...cell, ...(g.grid?.[y]?.[x] || {}) })));
+    FREE_STAGE.title = FREE_STAGE.blindTitle = g.name; nameInput.value = g.name;
+    if (Array.isArray(g.roads)) { FREE_STAGE.frontageDirs = g.roads; roadSel.value = g.roads.join(","); }
+    if (USES[g.use]) { buildingUse = g.use; useSel.value = g.use; applyUse(); }
+    gridState.forEach((row) => row.forEach((cell) => normalizeRoofGarden(cell)));
+    document.getElementById("clientName").textContent = g.name;
+    renderCompassLabels(); renderGrid(); renderTrayChips(); draw3DMass(); drawSectionView(); saveFreeDesign();
+    document.getElementById("galleryModal").classList.remove("open");
+    showToast(`'${g.name}'을(를) 불러왔습니다.`);
+  });
+  document.getElementById("galleryPngBtn").addEventListener("click", () => {
+    const g = gallery.find((x) => x.id === galleryOpenId); if (!g) return;
+    const a = document.createElement("a"); a.href = g.image || g.thumb; a.download = `${safeFileName(g.name)}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById("galleryDeleteBtn").addEventListener("click", () => {
+    gallery = gallery.filter((x) => x.id !== galleryOpenId); saveGallery(); renderGalleryList();
+  });
 
   loadStage(0);
   // 저장된 설계 복원(칸 모양이 맞을 때만)
