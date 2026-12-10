@@ -1330,8 +1330,9 @@
     .render-view button { min-height: 34px; padding: 3px 10px; font-size: 12px; white-space: nowrap; }
     #viewLabel { text-align: center; font-size: 12px; font-family: var(--mono); color: var(--ink-muted); }
     .render-material { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
-    .mat-btn { min-height: 34px; padding: 3px 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mat-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mat-btn, .roof-btn, #randomLookBtn { min-height: 34px; padding: 3px 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mat-btn.active, .roof-btn.active, .roof-btn.active:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff; }
+    #randomLookBtn { border-color: var(--accent); color: var(--accent); }
     .render-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; margin-top: 10px; }
     .render-status { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-muted); }
 
@@ -1877,6 +1878,12 @@
         <button type="button" class="mat-btn" data-mat="timber" title="목조">목조</button>
         <button type="button" class="mat-btn" data-mat="steel" title="철골조">철골조</button>
       </div>
+      <div class="render-material" role="group" aria-label="지붕 형태">
+        <button type="button" class="roof-btn" data-roof="flat">평지붕</button>
+        <button type="button" class="roof-btn" data-roof="gable">박공지붕</button>
+        <button type="button" class="roof-btn" data-roof="saw">톱날지붕</button>
+        <button type="button" id="randomLookBtn" title="고른 용도에 어울리는 재료·지붕을 무작위로">용도 랜덤</button>
+      </div>
       <div class="render-mode" role="group" aria-label="영상 연출">
         <span>영상 연출</span>
         <button type="button" class="vmode-btn" data-vmode="dusk">낮 → 저녁</button>
@@ -2413,11 +2420,23 @@
     return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], programs: [...(cell.programs || [null, null, null])], garden: !!cell.garden })));
   }
 
+  // 2·3층의 "garden"은 아래층 지붕 위 옥상정원: 건물 층으로 세지 않음
+  function isBuilt(z) { return !!z && z !== "garden"; }
+
+  // 옥상정원은 바로 아래층에 건물이 있을 때만, 맨 위에만 남김
+  function normalizeRoofGarden(cell) {
+    for (let f = 1; f < 3; f++) {
+      if (cell.floors[f] !== "garden") continue;
+      if (!isBuilt(cell.floors[f - 1])) cell.floors[f] = null;
+      else for (let u = f + 1; u < 3; u++) { cell.floors[u] = null; if (cell.programs) cell.programs[u] = null; }
+    }
+  }
+
   function getCellHeight(cell) {
     if (!cell || !Array.isArray(cell.floors)) return 0;
     let maxF = 0;
     for (let i = 0; i < 3; i++) {
-      if (cell.floors[i]) maxF = i + 1;
+      if (isBuilt(cell.floors[i])) maxF = i + 1;
     }
     return maxF;
   }
@@ -2425,7 +2444,7 @@
   function getTopFloorIndex(cell) {
     if (!cell || !Array.isArray(cell.floors)) return -1;
     for (let i = 2; i >= 0; i--) {
-      if (cell.floors[i]) return i;
+      if (isBuilt(cell.floors[i])) return i;
     }
     return -1;
   }
@@ -2433,7 +2452,7 @@
   function getLowestFloorIndex(cell) {
     if (!cell || !Array.isArray(cell.floors)) return -1;
     for (let i = 0; i < 3; i++) {
-      if (cell.floors[i]) return i;
+      if (isBuilt(cell.floors[i])) return i;
     }
     return -1;
   }
@@ -3494,7 +3513,7 @@
         const items = options.filter((o) => o.floor === f);
         el.textContent = items.length ? `${items.filter((o) => countPlaced(o) >= o.required).length}/${items.length}실` : "비움";
       } else {
-        const n = gridState.flat().filter((c) => c.floors[f - 1]).length;
+        const n = gridState.flat().filter((c) => isBuilt(c.floors[f - 1])).length;
         el.textContent = n ? `${n}칸` : "비움";
       }
     });
@@ -3882,6 +3901,11 @@
         if (!z) continue;
         zoneSet.add(z);
         const yTop = groundY - (f + 1) * floorH, yBot = groundY - f * floorH;
+        if (z === "garden") { // 옥상정원: 아래층 슬래브 위 녹지 띠
+          ctxEl.fillStyle = "#5b9a72";
+          ctxEl.fillRect(x0 + 1, yBot - 5, stepW - 2, 3.5);
+          continue;
+        }
         ctxEl.fillStyle = tint[z] || tint.main;
         ctxEl.fillRect(x0, yTop, stepW, floorH);
         ctxEl.fillStyle = INK;
@@ -3894,7 +3918,8 @@
             ctxEl.fillRect(x0 + stepW / 2 - 1, groundY - f * floorH, 2, (f - below - 1) * floorH);
           }
         }
-        const left = cols[i - 1]?.cell.floors[f], right = cols[i + 1]?.cell.floors[f];
+        const builtOr = (v) => (isBuilt(v) ? v : null);
+        const left = builtOr(cols[i - 1]?.cell.floors[f]), right = builtOr(cols[i + 1]?.cell.floors[f]);
         // 옆 칸이 비면 외벽(굵게), 용도가 바뀌면 칸막이(가늘게)
         if (!left || left !== z) { ctxEl.fillRect(x0 - (left ? 0.4 : 1.2), yTop, left ? 0.8 : 2.4, floorH); }
         if (!right) ctxEl.fillRect(x1 - 1.2, yTop, 2.4, floorH);
@@ -3902,7 +3927,7 @@
           ctxEl.fillStyle = "rgba(22,24,28,0.72)";
           ctxEl.font = "9px 'IBM Plex Sans KR', sans-serif";
           ctxEl.textAlign = "left";
-          ctxEl.fillText(z === "entry" && (f > 0 || cell.floors[1]) ? "복도" : (ZONE_SHORT[z] || z), x0 + 4, yTop + floorH / 2 + 3);
+          ctxEl.fillText(z === "entry" && (f > 0 || isBuilt(cell.floors[1])) ? "복도" : (ZONE_SHORT[z] || z), x0 + 4, yTop + floorH / 2 + 3);
         }
       }
 
@@ -4192,7 +4217,7 @@
         if (cell.garden) {
           gardenCount++;
         }
-        cell.floors.forEach((f) => { if (f) grossFloors++; });
+        cell.floors.forEach((f) => { if (isBuilt(f)) grossFloors++; else if (f === "garden") gardenCount++; });
       }
     }
     const fpEl = document.getElementById("statFootprint");
@@ -4453,16 +4478,26 @@
         if (cell.programs) cell.programs[fIdx] = null;
         if (getCellHeight(cell) === 0) cell.garden = false;
       } else {
-        const topIdx = getTopFloorIndex(cell);
-        if (topIdx >= 0) { cell.floors[topIdx] = null; if (cell.programs) cell.programs[topIdx] = null; }
+        const topIdx = [2, 1, 0].find((i) => cell.floors[i]); // 옥상정원부터 지움
+        if (topIdx !== undefined) { cell.floors[topIdx] = null; if (cell.programs) cell.programs[topIdx] = null; }
         else cell.garden = false;
       }
+    } else if (selectedZone === "garden" && selectedHeight > 1) {
+      const floorIdx = selectedHeight - 1;
+      if (!isBuilt(cell.floors[floorIdx - 1])) {
+        if (cell.floors[floorIdx] !== "garden") showToast(`옥상정원은 ${floorIdx}층 건물 위에만 둘 수 있습니다.`);
+        return;
+      }
+      cell.floors[floorIdx] = "garden";
+      if (cell.programs) cell.programs[floorIdx] = null;
     } else if (selectedZone === "garden") {
       cell.floors = [null, null, null];
       cell.programs = [null, null, null];
       cell.garden = true;
     } else {
       const floorIdx = selectedHeight - 1;
+      // 건물을 올리면 그 아래에 있던 옥상정원은 없어짐
+      for (let f = 0; f < floorIdx; f++) if (cell.floors[f] === "garden") cell.floors[f] = null;
       if (floorBuildMode === "single") {
         cell.floors[floorIdx] = selectedZone;
         cell.programs = cell.programs || [null, null, null];
@@ -4475,6 +4510,7 @@
       }
       cell.garden = false;
     }
+    normalizeRoofGarden(cell);
 
     if (JSON.stringify(cell) === before) return;
     if (erasing) sfxErase();
@@ -4572,9 +4608,11 @@
           else if (isPond) cellEl.innerHTML = `<span class="sym-pond"></span><span class="site-marker-sub">연못</span>`;
           else cellEl.innerHTML = ghostFloor ? `<span class="cell-floor">${ghostFloor}F</span>` : "";
         } else if (zone === "garden") {
-          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "수목정원" : isPond ? "수변" : ZONE_SHORT.garden}</span>`;
+          const roof = viewLayerFilter !== "all" && viewLayerFilter !== "1";
+          cellEl.innerHTML = roof ? `<span class="cell-floor">${viewLayerFilter}F</span><span class="cell-tag">옥상${ZONE_SHORT.garden}</span>`
+            : `<span class="cell-tag">${isTree ? "수목정원" : isPond ? "수변" : ZONE_SHORT.garden}</span>`;
         } else {
-          const activeFloors = [0, 1, 2].filter((f) => data.floors[f]).map((f) => f + 1);
+          const activeFloors = [0, 1, 2].filter((f) => isBuilt(data.floors[f])).map((f) => f + 1);
           const floorBadge = viewLayerFilter === "all"
             ? (activeFloors.length > 1 ? activeFloors.join("·") + "F" : `${h}F`)
             : `${h}F`;
@@ -4640,7 +4678,7 @@
   function isLobbyCell(c) {
     if (c.floors[0] !== "entry") return false;
     const pid = c.programs?.[0];
-    return pid ? !pid.includes("복도") : !c.floors[1];
+    return pid ? !pid.includes("복도") : !isBuilt(c.floors[1]);
   }
 
   function lobbyTouchesSub(grid) {
@@ -5525,6 +5563,11 @@
     timber: { kind: "green", top: "#87a861", parapetF: "#c0925f", parapetR: "#a07448" },
     steel: { kind: "metal", top: "#b9bec4", parapetF: "#3a3e44", parapetR: "#2b2e33" }
   };
+  // 경사지붕 마감색 [앞 경사면, 뒤 경사면]: 금속 · 기와 · 아스팔트슁글 · 강판
+  const PITCH_COLOR = { concrete: ["#7d8187", "#6a6e74"], brick: ["#a5452e", "#8a3826"], timber: ["#5f6a5a", "#4d574a"], steel: ["#a3aab1", "#8a9198"] };
+  const ROOF_NAMES = { flat: "평지붕", gable: "박공", saw: "톱날" };
+  let renderRoof = storageGet("arch_mock_render_roof", "flat");
+  if (!ROOF_NAMES[renderRoof]) renderRoof = "flat";
   let renderMaterial = storageGet("arch_mock_render_material", "concrete");
   const VIEW_NAMES = ["도로 쪽 정면", "왼쪽에서", "뒤쪽에서", "오른쪽에서"];
   const renderView = { turn: 0, low: false };
@@ -5558,7 +5601,7 @@
       });
     }
     const list = [...cells.values()];
-    const at = (c, r, f) => !!cells.get(`${r},${c}`)?.floors[f];
+    const at = (c, r, f) => isBuilt(cells.get(`${r},${c}`)?.floors[f]);
     // 보행자가 들어갈 문: 앞쪽(동·남)으로 열린 로비 면 중 도로에 가장 가까운 곳
     const doors = [];
     list.forEach((cell) => {
@@ -5570,7 +5613,7 @@
       if (clearS) doors.push({ x: cell.c + 0.5, y: cell.r + 1.15, side: "S", score: cell.r - 0.5 });
     });
     doors.sort((a, b) => b.score - a.score);
-    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial, low: renderView.low };
+    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial, roof: renderRoof, low: renderView.low };
   }
 
   // buildT가 있으면 공사 장면: 1~5.6초 골조가 층·칸 순서로 올라가고, 1.6초 뒤 외장이 따라 붙음, 7.2초 준공
@@ -5593,7 +5636,7 @@
       const BS = BUILD_STYLE[scene.material] || BUILD_STYLE.concrete;
       if (!scene._pieces || scene._piecesMat !== scene.material) {
         const ps = [];
-        scene.list.forEach((cell) => cell.floors.forEach((z, f) => { if (z) ps.push({ cell, f }); }));
+        scene.list.forEach((cell) => cell.floors.forEach((z, f) => { if (isBuilt(z)) ps.push({ cell, f }); }));
         ps.sort((a, b) => a.f - b.f || (a.cell.c + a.cell.r) - (b.cell.c + b.cell.r) || a.cell.c - b.cell.c);
         ps.forEach((p, i) => { p.frameAt = 1 + (BS.f1 - 1) * i / ps.length; p.doneAt = Math.min(7.2, p.frameAt + BS.lag); });
         scene._pieces = ps;
@@ -5603,9 +5646,9 @@
       scene._pieces.forEach((p) => state.set(`${p.cell.r},${p.cell.c},${p.f}`, buildT >= p.doneAt ? 2 : buildT >= p.frameAt ? 1 : 0));
       const prog = new Map();
       scene._pieces.forEach((p) => prog.set(`${p.cell.r},${p.cell.c},${p.f}`, Math.min(1, Math.max(0, (buildT - p.frameAt) / (p.doneAt - p.frameAt)))));
-      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), orig: cell.floors, prog: cell.floors.map((_, f) => prog.get(`${cell.r},${cell.c},${f}`) || 0), floors: cell.floors.map((z, f) => { const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
+      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), orig: cell.floors, prog: cell.floors.map((_, f) => prog.get(`${cell.r},${cell.c},${f}`) || 0), floors: cell.floors.map((z, f) => { if (z === "garden") return buildT >= 7.2 ? z : null; const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
       const byKey = new Map(list.map((cell) => [`${cell.r},${cell.c}`, cell]));
-      at = (cc, rr, f) => !!byKey.get(`${rr},${cc}`)?.floors[f];
+      at = (cc, rr, f) => isBuilt(byKey.get(`${rr},${cc}`)?.floors[f]);
       const ps = scene._pieces, framed = ps.filter((p) => buildT >= p.frameAt), done = ps.filter((p) => buildT >= p.doneAt).length;
       build = { t: buildT, total: ps.length, framed: framed.length, done, topFloor: framed.length ? framed[framed.length - 1].f + 1 : 0, site: buildT < 8.6, style: BS };
     }
@@ -5672,11 +5715,11 @@
       c.beginPath(); c.arc(p[0], p[1] - 18 - bob, 3, 0, 7); c.fill();
       c.globalAlpha = 1;
     };
-    const tree = (gx, gy, r) => {
-      const base = P(gx, gy, 0);
+    const tree = (gx, gy, r, z = 0, h = 1) => {
+      const base = P(gx, gy, z);
       c.fillStyle = "rgba(40,44,52,0.18)"; c.beginPath(); c.ellipse(base[0] + 12, base[1] + 2, r * 1.1, r * 0.45, 0, 0, 7); c.fill();
-      line(base, P(gx, gy, 0.6), col("#6b5442"), 2.2);
-      const k = P(gx, gy, 0.95), sway = Math.sin(t * 1.3 + gx) * 1.2;
+      line(base, P(gx, gy, z + 0.6 * h), col("#6b5442"), 2.2);
+      const k = P(gx, gy, z + 0.95 * h), sway = Math.sin(t * 1.3 + gx) * 1.2;
       [["#5f8f5a", 0, 0, 1], ["#79a86f", -0.35 * r, -0.25 * r, 0.7], ["#4d7a49", 0.3 * r, 0.15 * r, 0.75]].forEach(([cc, dx, dy, sc]) => {
         c.fillStyle = col(cc); c.beginPath(); c.arc(k[0] + dx + sway, k[1] + dy, r * sc, 0, 7); c.fill();
       });
@@ -5830,6 +5873,25 @@
       }
     };
 
+    // 경사지붕: 박공(용마루가 칸 가운데) · 톱날(앞쪽이 높고 그 면이 채광창). 옆 칸과 같은 높이면 지붕이 이어짐
+    const pitchedRoof = (cell, f, z1) => {
+      const R = ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
+      const [front, back] = PITCH_COLOR[scene.material] || PITCH_COLOR.concrete;
+      const x = cell.c, y = cell.r, h = 0.42, e = "#2c3038";
+      const openR = !at(x + 1, y, f);
+      if (scene.roof === "gable") {
+        poly([P(x, y, z1), P(x + 1, y, z1), P(x + 1, y + 0.5, z1 + h), P(x, y + 0.5, z1 + h)], col(back), e, 0.7);
+        if (openR) poly([P(x + 1, y, z1), P(x + 1, y + 1, z1), P(x + 1, y + 0.5, z1 + h)], col(R.parapetR), e, 0.7);
+        poly([P(x, y + 0.5, z1 + h), P(x + 1, y + 0.5, z1 + h), P(x + 1, y + 1, z1), P(x, y + 1, z1)], col(front), e, 0.8);
+        for (let k = 1; k < 4; k++) { const v = k / 4; line(P(x, y + 0.5 + v / 2, z1 + h * (1 - v)), P(x + 1, y + 0.5 + v / 2, z1 + h * (1 - v)), "rgba(0,0,0,0.18)", 0.6); }
+      } else {
+        poly([P(x, y, z1), P(x + 1, y, z1), P(x + 1, y + 1, z1 + h), P(x, y + 1, z1 + h)], col(front), e, 0.8);
+        if (openR) poly([P(x + 1, y, z1), P(x + 1, y + 1, z1), P(x + 1, y + 1, z1 + h)], col(R.parapetR), e, 0.7);
+        poly([P(x, y + 1, z1), P(x + 1, y + 1, z1), P(x + 1, y + 1, z1 + h), P(x, y + 1, z1 + h)], hexMix("#9db6c9", "#ffd89a", dusk * 0.85), e, 0.8);
+        for (let k = 1; k < 4; k++) line(P(x + k / 4, y + 1, z1), P(x + k / 4, y + 1, z1 + h), e, 0.7);
+      }
+    };
+
     // 공사 현장: 터파기 흙 · 가설 울타리 · 타워크레인
     const FENCE = 0.3;
     const fence = (pts) => { for (let i = 0; i < pts.length - 1; i++) { const [p, q] = [pts[i], pts[i + 1]]; poly([P(p[0], p[1], 0), P(q[0], q[1], 0), P(q[0], q[1], FENCE), P(p[0], p[1], FENCE)], col("#efede7"), "rgba(44,48,56,0.5)", 0.7); line(P(p[0], p[1], FENCE * 0.62), P(q[0], q[1], FENCE * 0.62), col("#3f7a5a"), 2.2); } };
@@ -5865,21 +5927,28 @@
       if (!h) { if (cell.planned) return; // 아직 안 지은 칸에 나무를 그리지 않음
         if ((cell.c * 3 + cell.r) % 2 === 0 || cell.tree) tree(cell.c + 0.5, cell.r + 0.5, cell.tree ? 16 : 12); return; }
       for (let f = 0; f < 3; f++) {
+        if (cell.floors[f] === "garden") continue; // 옥상정원은 아래층 지붕에서 그림
         if (!cell.floors[f]) {
           // 필로티: 아래층이 비면 기둥만
-          if (cell.floors.slice(f + 1).some(Boolean)) line(P(cell.c + 0.5, cell.r + 0.5, f * FH), P(cell.c + 0.5, cell.r + 0.5, (f + 1) * FH), "#2c3038", 3);
+          if (cell.floors.slice(f + 1).some(isBuilt)) line(P(cell.c + 0.5, cell.r + 0.5, f * FH), P(cell.c + 0.5, cell.r + 0.5, (f + 1) * FH), "#2c3038", 3);
           continue;
         }
         if (!at(cell.c, cell.r + 1, f)) facade(cell, f, "F");
         if (!at(cell.c + 1, cell.r, f)) facade(cell, f, "R");
-        if (!cell.floors[f + 1]) {
+        if (!isBuilt(cell.floors[f + 1])) {
           const z1 = (f + 1) * FH, pz = z1 + 0.09;
           const R = cell.floors[f] === "frame" ? ROOF_STYLE.frame : ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
-          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(R.top), "#2c3038");
-          roofTexture(cell, z1, R);
+          const roofGarden = cell.floors[f + 1] === "garden";
+          if (!roofGarden && cell.floors[f] !== "frame" && scene.roof && scene.roof !== "flat") { pitchedRoof(cell, f, z1); continue; }
+          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(roofGarden ? "#a9c98c" : R.top), "#2c3038");
+          if (roofGarden) {
+            // 옥상정원: 잔디 + 데크 띠 + 작은 나무(칸마다 번갈아)
+            poly([P(cell.c, cell.r + 0.72, z1 + 0.003), P(cell.c + 1, cell.r + 0.72, z1 + 0.003), P(cell.c + 1, cell.r + 1, z1 + 0.003), P(cell.c, cell.r + 1, z1 + 0.003)], col("#b48a5a"), "rgba(90,62,36,0.6)", 0.6);
+            if ((cell.c + cell.r) % 2 === 0) tree(cell.c + 0.45, cell.r + 0.4, 9, z1, 0.55);
+          } else roofTexture(cell, z1, R);
           if (!at(cell.c, cell.r + 1, f)) poly([P(cell.c, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c, cell.r + 1, pz)], col(R.parapetF), "#2c3038", 0.7);
           if (!at(cell.c + 1, cell.r, f)) poly([P(cell.c + 1, cell.r, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c + 1, cell.r, pz)], col(R.parapetR), "#2c3038", 0.7);
-          if (cell.floors[f] === "sub" && !roofBox && f === h - 1) {
+          if (cell.floors[f] === "sub" && !roofBox && !roofGarden && f === h - 1) {
             roofBox = true;
             const m = 0.25, bh = 0.35;
             poly([P(cell.c + m, cell.r + 1 - m, z1), P(cell.c + 1 - m, cell.r + 1 - m, z1), P(cell.c + 1 - m, cell.r + 1 - m, z1 + bh), P(cell.c + m, cell.r + 1 - m, z1 + bh)], col("#a9a69e"), "#2c3038", 0.7);
@@ -6162,16 +6231,17 @@
     tick();
   }
 
-  document.querySelectorAll(".mat-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.mat === renderMaterial);
-    btn.addEventListener("click", () => {
-      if (renderRecording) return;
-      renderMaterial = btn.dataset.mat;
-      storageSet("arch_mock_render_material", renderMaterial);
-      if (renderScene) renderScene.material = renderMaterial;
-      document.querySelectorAll(".mat-btn").forEach((b) => b.classList.toggle("active", b === btn));
-    });
-  });
+  function setRenderLook(mat, roof) {
+    if (renderRecording) return;
+    if (MATERIAL_NAMES[mat]) { renderMaterial = mat; storageSet("arch_mock_render_material", mat); }
+    if (ROOF_NAMES[roof]) { renderRoof = roof; storageSet("arch_mock_render_roof", roof); }
+    if (renderScene) { renderScene.material = renderMaterial; renderScene.roof = renderRoof; }
+    document.querySelectorAll(".mat-btn").forEach((b) => b.classList.toggle("active", b.dataset.mat === renderMaterial));
+    document.querySelectorAll(".roof-btn").forEach((b) => b.classList.toggle("active", b.dataset.roof === renderRoof));
+  }
+  document.querySelectorAll(".mat-btn").forEach((btn) => btn.addEventListener("click", () => setRenderLook(btn.dataset.mat)));
+  document.querySelectorAll(".roof-btn").forEach((btn) => btn.addEventListener("click", () => setRenderLook(null, btn.dataset.roof)));
+  setRenderLook();
 
   // 보는 방향·높이를 바꾸면 장면을 다시 짬(재질 유지). PNG·영상은 지금 시점으로 저장
   const applyRenderView = () => {
@@ -6532,6 +6602,14 @@
         if (!fz) continue;
         const fc = ZONE_COLORS[fz] || ZONE_COLORS.main;
         const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
+        if (fz === "garden") { // 옥상정원: 아래층 지붕 자리에 녹지 + 작은 나무
+          const gz = z0 + 0.02;
+          drawPoly([corner(-1, -1, gz), corner(1, -1, gz), corner(1, 1, gz), corner(-1, 1, gz)], "#9fcf9f", "#16181c");
+          const crown = project3D(wx, wy, gz + 0.22, cx, cy, scale);
+          ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1b2028"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.arc(crown.x, crown.y, Math.max(2.5, scale * 0.17), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          continue;
+        }
 
         if (fl > 1 && !floors[fl - 2]) {
           // 필로티 기둥: 아래에 층이 있으면 그 지붕에서, 없으면 땅에서
@@ -7250,13 +7328,23 @@
   roadSel.innerHTML = ROADS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   roadSel.value = ROADS.some(([v]) => v === FREE_STAGE.frontageDirs.join(",")) ? FREE_STAGE.frontageDirs.join(",") : "S";
   // 건축물 용도: 고르면 조닝 4종의 이름만 바뀜(색·동선 규칙은 그대로)
+  // [이름, 조닝 이름, 어울리는 외장 재료, 어울리는 지붕] — 투시도 '용도 랜덤'이 뒤의 둘에서 고름
   const USES = {
-    house: ["집", { entry: "현관·복도", main: "거실·방", sub: "계단·욕실", garden: "마당" }],
-    office: ["회사", { entry: "로비·복도", main: "사무실", sub: "계단·화장실", garden: "휴게정원" }],
-    cafe: ["카페", { entry: "입구·카운터", main: "객석", sub: "주방·계단", garden: "테라스" }],
-    gallery: ["갤러리", { entry: "로비·복도", main: "전시실", sub: "수장고·계단", garden: "조각정원" }],
-    school: ["학교", { entry: "현관·복도", main: "교실", sub: "계단·화장실", garden: "운동장" }]
+    house: ["집", { entry: "현관·복도", main: "거실·방", sub: "계단·욕실", garden: "마당" }, ["brick", "timber", "concrete"], ["gable", "gable", "flat"]],
+    office: ["회사", { entry: "로비·복도", main: "사무실", sub: "계단·화장실", garden: "휴게정원" }, ["concrete", "steel"], ["flat", "flat", "saw"]],
+    cafe: ["카페", { entry: "입구·카운터", main: "객석", sub: "주방·계단", garden: "테라스" }, ["brick", "timber", "steel"], ["flat", "gable", "saw"]],
+    gallery: ["갤러리", { entry: "로비·복도", main: "전시실", sub: "수장고·계단", garden: "조각정원" }, ["concrete", "steel"], ["saw", "saw", "flat"]],
+    school: ["학교", { entry: "현관·복도", main: "교실", sub: "계단·화장실", garden: "운동장" }, ["brick", "concrete"], ["flat", "gable"]]
   };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function randomLook() {
+    const [name, , mats, roofs] = USES[buildingUse];
+    let mat, roof, tries = 0;
+    do { mat = pick(mats); roof = pick(roofs); } while (mat === renderMaterial && roof === renderRoof && ++tries < 8); // 같은 조합이 연달아 나오지 않게
+    setRenderLook(mat, roof);
+    showToast(`${name} · ${MATERIAL_NAMES[mat]} · ${ROOF_NAMES[roof]}`);
+  }
+  document.getElementById("randomLookBtn").addEventListener("click", randomLook);
   let buildingUse = freeSaved && USES[freeSaved.use] ? freeSaved.use : "house";
   const useSel = document.createElement("select");
   useSel.id = "useSelect"; useSel.setAttribute("aria-label", "건축물 용도");
@@ -7272,6 +7360,7 @@
   useSel.addEventListener("change", () => {
     buildingUse = useSel.value;
     applyUse();
+    randomLook();
     renderGrid(); renderTrayChips(); drawSectionView();
     saveFreeDesign();
   });
