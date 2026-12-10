@@ -3,37 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="description" content="칸을 칠하면 건물이 지어집니다. 평면을 짜고 단면·3D로 확인한 뒤, 공사부터 이용까지 영상으로 남기는 건축 놀이." />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1KAN ARCHITECT · 한 칸 건축</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* 디자인 토큰(제도판 테마). 색·모서리·그림자는 여기 한 곳에서만 정의 */
     :root {
-      --bg: #f3f0e8;
-      --bg-pattern: rgba(27, 32, 40, 0.035);
-      --surface: #ffffff;
-      --surface-soft: #faf8f3;
-      --ink: #1b2028;
-      --ink-muted: #5a6270;
-      --line: #dcd5c7;
-      --line-strong: #b9b09f;
-      --accent: #c45229;
-      --accent-hover: #a9421d;
-      --accent-soft: #fdf1ec;
-      --success: #1f7a56;
-      --success-soft: #e8f7f0;
+      --bg: #e9e8e3;
+      --surface: #fbfaf7;
+      --surface-soft: #f2f1ec;
+      --ink: #16181c;
+      --ink-muted: #62656c;
+      --line: #d2d0c8;
+      --line-strong: #16181c;
+      --accent: #cf3a2c;
+      --accent-hover: #ad2c20;
+      --accent-soft: #fbecea;
+      --success: #1d6b4c;
+      --success-soft: #e6f1ec;
       --warn: #b45309;
       --warn-soft: #fef3c7;
       --danger: #c62828;
       --danger-soft: #fdeaea;
-      --shadow-sm: 0 2px 6px rgba(27, 32, 40, 0.05);
-      --shadow-md: 0 8px 24px rgba(27, 32, 40, 0.09);
-      --radius-lg: 14px;
-      --radius-md: 11px;
-      --radius-sm: 8px;
+      --shadow-sm: none;
+      --shadow-md: 0 14px 40px rgba(22, 24, 28, 0.22);
+      --radius-lg: 3px;
+      --radius-md: 3px;
+      --radius-sm: 2px;
       --header-h: 58px;
       --mobile-nav-h: 62px;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      /* 예전 이름(세부 프로그램 팔레트 등에서 참조) */
+      --border: var(--line);
+      --card: var(--surface);
+      --text: var(--ink);
+      --muted: var(--ink-muted);
+      --panel-soft: var(--surface-soft);
     }
 
     * {
@@ -50,12 +57,6 @@
     }
 
     body {
-      font-family: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, var(--bg-pattern) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--bg-pattern) 1px, transparent 1px);
-      background-size: 22px 22px;
       color: var(--ink);
       line-height: 1.42;
       min-height: 100vh;
@@ -882,12 +883,6 @@
     @keyframes popAnim { 0%{transform:scale(0.92)} 100%{transform:scale(1)} }
 
     /* 게임 피드백: 설계판의 미세한 활력과 연속 합격 강조 */
-    body { background-image:
-      radial-gradient(circle at 12% 8%, rgba(196,82,41,.055), transparent 28%),
-      linear-gradient(to right, var(--bg-pattern) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--bg-pattern) 1px, transparent 1px);
-      background-size: auto, 22px 22px, 22px 22px;
-    }
     .grid-stage-shell { transition: box-shadow .2s ease, border-color .2s ease; }
     .grid-stage-shell:focus-within { border-color: rgba(196,82,41,.55); box-shadow: 0 0 0 3px rgba(196,82,41,.08); }
     .grid-cell.placed { animation: cellLand .18s cubic-bezier(.2,.8,.2,1); }
@@ -1053,34 +1048,8 @@
     }
     /* =========================================================
        제도판 테마 — 트레이싱지 바탕, 먹선, 인주색 날인
-       (기존 규칙 위에 덮어쓰는 블록: 이 블록만 지우면 원래 디자인으로 복귀)
+       (색·모서리 변수는 맨 위 :root에 통합. 이 블록은 요소별 모양만 덮어씀)
        ========================================================= */
-    :root {
-      --bg: #e9e8e3;
-      --surface: #fbfaf7;
-      --surface-soft: #f2f1ec;
-      --ink: #16181c;
-      --ink-muted: #62656c;
-      --line: #d2d0c8;
-      --line-strong: #16181c;
-      --accent: #cf3a2c;
-      --accent-hover: #ad2c20;
-      --accent-soft: #fbecea;
-      --success: #1d6b4c;
-      --success-soft: #e6f1ec;
-      --shadow-sm: none;
-      --shadow-md: 0 14px 40px rgba(22, 24, 28, 0.22);
-      --radius-lg: 3px;
-      --radius-md: 3px;
-      --radius-sm: 2px;
-      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-      /* 세부 프로그램 팔레트가 참조하지만 원본에 정의되지 않았던 변수 */
-      --border: var(--line);
-      --card: var(--surface);
-      --text: var(--ink);
-      --muted: var(--ink-muted);
-      --panel-soft: var(--surface-soft);
-    }
 
     body {
       font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1094,6 +1063,7 @@
       background-size: 96px 96px, 96px 96px, 12px 12px, 12px 12px;
     }
 
+    button, select { touch-action: manipulation; } /* 더블탭 확대만 막고 핀치 줌은 허용 */
     /* 버튼 · 셀렉트: 각진 먹선 */
     button, select {
       border-radius: 2px;
@@ -1954,7 +1924,7 @@
     </div>
   </div>
 
-  <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto" hidden></audio>
+  <audio id="bgmAudio" loop preload="none" hidden></audio>
 
   <script>
   const GRID_SIZE = 8;
@@ -2136,7 +2106,7 @@
         "[진입·동선] 방문객 주출입은 남측 보행도로에서, 관리·서비스 접근은 북측 서비스도로에서 이루어집니다. 두 동선이 교차하거나 혼재하지 않도록 계획하세요.",
         "[공간 관계] 생활문화센터의 주 문화공간은 이용자 접근성이 확보되어야 하며 관리·지원공간과 구분되어야 합니다. 계단·설비 코어는 1~2층을 수직 연결하고 외부 완충공간을 확보하세요. 로비에서 복도를 거쳐 각 실과 계단실(코어)에 접근하도록 동선을 계획하세요."
       ],
-      floors: ["1층: 방문객 로비·안내, 관리·서비스 지원공간 및 출입 관련 공간", "2층: 메인 생활문화·커뮤니티 프로그램실", "3층: 계획 대상 아님(건축하지 않음)"]
+      floors: ["1층: 방문객 로비·안내, 공용라운지, 관리·서비스 지원공간", "2층: 메인 생활문화·커뮤니티 프로그램실", "3층: 계획 대상 아님(건축하지 않음)"]
     },
     stage_05_pilotis: {
       conditions: [
@@ -2150,7 +2120,7 @@
       conditions: [
         "[대지·법규] 남측·서측 2면 도로에 접하는 코너 대지입니다. 남측·서측 경계 각 1열은 건축할 수 없으며 최대 건축면적은 22칸입니다.",
         "[진입·외부공간] 주출입은 남서측 코너에서 접근합니다. 외부 공개 쉼터와 내부 치유정원을 각각 확보하세요.",
-        "[공간 관계] 상담·프로그램실은 재활·치유공간과 기능적으로 연계되어야 합니다. 이용자 이동의 편의와 프라이버시를 고려하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다. 로비에서 복도를 거쳐 각 실과 계단실(코어)에 접근하도록 동선을 계획하세요."
+        "[공간 관계] 상담·프로그램실은 재활·치유공간과 기능적으로 연계되어야 합니다. 이용자 이동의 편의와 프라이버시를 고려하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다. 1·2층은 로비·계단실에서 복도를 거쳐, 3층은 계단실에서 바로 각 실에 접근하도록 동선을 계획하세요."
       ],
       floors: ["1층: 주출입 로비, 안내·대기 및 공용 지원공간", "2층: 상담실과 프로그램실 등 중간층 주요 이용공간", "3층: 메인 재활·치유공간 및 관련 지원공간"]
     }
@@ -2164,11 +2134,21 @@
   }
 
   function getMajorBriefConfig(st) {
-    return st?.majorBrief || MAJOR_BRIEFS[st?.id] || MAJOR_BRIEFS[getMajorTemplateStage(st)?.id] || null;
+    // 생성 과제는 방위를 돌린 지문만 씀. 예전에 저장된(변환 정보 없는) 과제는 템플릿 지문 대신 일반 안내로
+    if (st?.isGenerated) return st.transform ? st.majorBrief : null;
+    return MAJOR_BRIEFS[st?.id] || null;
   }
 
   function getMajorProgramConfig(st) {
-    return MAJOR_PROGRAMS[st?.id] || MAJOR_PROGRAMS[getMajorTemplateStage(st)?.id] || st?.majorPrograms || null;
+    const base = MAJOR_PROGRAMS[st?.id] || MAJOR_PROGRAMS[getMajorTemplateStage(st)?.id] || st?.majorPrograms || null;
+    if (!base || !st?.isGenerated || !st.transform) return base;
+    // 생성 과제: 지금 템플릿 프로그램표의 방위 표현만 과제 방향에 맞게 바꿔 보여 줌
+    if (!st._programView) {
+      const { rot, mirrorH, mirrorV } = st.transform;
+      const tf = (t) => transformDirectionWord(t, rot, mirrorH, mirrorV);
+      Object.defineProperty(st, "_programView", { value: { floors: base.floors.map(tf), relations: base.relations.map(tf) }, enumerable: false });
+    }
+    return st._programView;
   }
 
   function getMajorBriefHints(st) {
@@ -2186,8 +2166,8 @@
   const MAJOR_PROGRAMS = {
     stage_01_basic_zoning: {
       floors: [
-        "1층 | 진입·공용: 현관/로비 2칸, 안내·대기 1칸, 다목적 커뮤니티실 2칸, 화장실 1칸, 창고·관리 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 주 이용: 북카페 3칸, 일반 열람실 3칸, 소규모 열람/스터디 2칸, 준비·탕비 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 진입·공용: 현관/로비 2칸, 안내·대기 1칸, 다목적 커뮤니티실 2칸, 창고·관리 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 주 이용: 북카페 3칸, 일반 열람실 2칸, 소규모 열람/스터디 2칸, 준비·탕비 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 전면 쉼터·정원 4칸 이상(건축면적 제외), 보행 진입공간 확보"
       ],
       relations: [
@@ -2200,8 +2180,8 @@
     },
     stage_02_courtyard: {
       floors: [
-        "1층 | 진입·지원: 현관/로비 2칸, 안내·대기 1칸, 상설전시실 2칸, 공방 준비·재료실 1칸, 관리실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 주 이용: 기획전시실 3칸, 다목적 공방 3칸, 교육·워크숍실 2칸, 수장·작품준비실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 진입·지원: 현관/로비 2칸, 안내·대기 1칸, 상설전시실 2칸, 관리실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 주 이용: 기획전시실 3칸, 다목적 공방 3칸, 교육·워크숍실 2칸, 공방 준비·재료실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 기존 보호수목 보존, 수목 주변 휴게·전시 마당 조성(보존구역 침범 금지)"
       ],
       relations: [
@@ -2214,9 +2194,9 @@
     },
     stage_03_core: {
       floors: [
-        "1층 | 방문·공용: 현관/로비 2칸, 리셉션 1칸, 소회의실 1칸, 공용 라운지 2칸, 화장실 1칸, 설비·창고 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 업무지원: 프로젝트 회의실 2칸, 협업실 2칸, 자료실 1칸, 휴게·탕비 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "3층 | 주 업무: 오픈 오피스 4칸, 독립 스튜디오 2칸, 집중업무실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 방문·공용: 현관/로비 2칸, 리셉션 1칸, 소회의실 1칸, 공용 라운지 2칸, 설비·창고 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 업무지원: 프로젝트 회의실 2칸, 협업실 2칸, 자료실 1칸, 휴게·탕비 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "3층 | 주 업무: 오픈 오피스 4칸, 독립 스튜디오 2칸, 집중업무실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 남측 채광·휴게 정원 확보"
       ],
       relations: [
@@ -2229,23 +2209,23 @@
     },
     stage_04_separation: {
       floors: [
-        "1층 | 방문·운영: 방문객 로비 2칸, 안내·대기 1칸, 운영사무실 1칸, 물품·관리창고 1칸, 화장실 1칸, 서비스 준비실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 문화·커뮤니티: 다목적 강의실 3칸, 동아리실 2칸, 소모임실 2칸, 공용라운지 2칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 방문·운영: 방문객 로비 2칸, 안내·대기 1칸, 공용라운지 3칸, 운영사무실 1칸, 물품·관리창고 1칸, 서비스 준비실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 문화·커뮤니티: 다목적 강의실 3칸, 동아리실 2칸, 소모임실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 남측 공개공지와 기존 연못 보존, 보행자 휴게공간 확보"
       ],
       relations: [
         "모든 실과 계단실은 1층은 로비에서, 위층은 계단실에서 복도를 거쳐 접근할 수 있을 것",
         "방문객 출입은 남측 보행도로, 관리·서비스 출입은 북측 서비스도로를 이용할 것",
         "방문객 동선과 서비스·반입 동선은 출입부터 내부 이동까지 분리할 것",
-        "다목적 강의실은 공용라운지와 연계하고 소모임실·동아리실은 접근하기 쉬울 것",
+        "1층 공용라운지는 2층 다목적 강의실과 위아래로 겹치게 두어 수직으로 연계하고, 소모임실·동아리실은 접근하기 쉬울 것",
         "운영사무실은 방문객 출입을 관리할 수 있으면서 커뮤니티 활동공간과 적절히 구분될 것"
       ]
     },
     stage_05_pilotis: {
       floors: [
-        "1층 | 개방·공용: 주출입 로비 2칸, 안내·대기 1칸, 커뮤니티 라운지 2칸, 카페 지원·창고 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 지원·교육: 세미나실 2칸, 소모임실 2칸, 운영·준비실 1칸, 공용 휴게공간 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "3층 | 주 이용: 다목적 대강당 4칸, 북카페 3칸, 음향·수납실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 개방·공용: 주출입 로비 2칸, 안내·대기 1칸, 커뮤니티 라운지 2칸, 카페 지원·창고 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 지원·교육: 세미나실 2칸, 소모임실 2칸, 운영·준비실 1칸, 공용 휴게공간 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "3층 | 주 이용: 다목적 대강당 4칸, 북카페 3칸, 음향·수납실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
         "외부공간 | 동측 수변 조망을 위한 열린 광장·산책 연계공간 확보"
       ],
       relations: [
@@ -2258,13 +2238,13 @@
     },
     stage_06_dual_court: {
       floors: [
-        "1층 | 접수·공용: 주출입 로비 2칸, 접수·대기 2칸, 건강상담실 1칸, 운영사무실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "2층 | 상담·프로그램: 개별상담실 2칸, 집단프로그램실 2칸, 작업치료실 2칸, 치료준비·수납실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
-        "3층 | 재활·치유: 재활운동실 3칸, 물리치료실 2칸, 심리안정·휴게실 1칸, 치료지원실 1칸, 화장실 1칸, 계단실 1칸, 복도 1칸 이상",
+        "1층 | 접수·공용: 주출입 로비 2칸, 접수·대기 2칸, 건강상담실 1칸, 운영사무실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "2층 | 상담·프로그램: 개별상담실 2칸, 집단프로그램실 2칸, 작업치료실 2칸, 치료준비·수납실 1칸, 계단실·화장실 1칸, 복도 1칸 이상",
+        "3층 | 재활·치유: 재활운동실 2칸, 물리치료실 2칸, 치료지원실 1칸, 계단실·화장실 1칸",
         "외부공간 | 남서측 공개 쉼터와 별도의 내부 치유정원 확보"
       ],
       relations: [
-        "모든 실과 계단실은 1층은 로비에서, 위층은 계단실에서 복도를 거쳐 접근할 수 있을 것",
+        "모든 실과 계단실은 1층은 로비에서, 2층은 계단실에서 복도를 거쳐, 3층은 계단실에서 바로 접근할 수 있을 것",
         "접수·대기공간은 주출입구에서 쉽게 인지되고 상담실로 이어질 것",
         "개별상담실은 프라이버시와 방음 성능을 확보할 것",
         "집단프로그램실·작업치료실은 치료준비·수납실과 연계할 것",
@@ -2400,16 +2380,20 @@
     });
     const areaScore = requiredTotal ? 15 * suppliedTotal / requiredTotal : 0;
 
-    const adjacent = (a, b) => a.some(p => b.some(q => p.floor === q.floor && Math.abs(p.y-q.y) + Math.abs(p.x-q.x) === 1));
-    const rules = st.programRelationRules || PROGRAM_RELATION_RULES[st.id] || PROGRAM_RELATION_RULES[getMajorTemplateStage(st)?.id] || [];
+    // 같은 층에서 맞닿거나, 층이 다르면 바로 위아래로 겹칠 때 '연계'로 봄(1층 상설전시–2층 기획전시처럼 층을 걸친 규칙)
+    const touchSameFloor = (a, b) => a.some(p => b.some(q => p.floor === q.floor && Math.abs(p.y-q.y) + Math.abs(p.x-q.x) === 1));
+    const stacked = (a, b) => a.some(p => b.some(q => Math.abs(p.floor - q.floor) === 1 && p.y === q.y && p.x === q.x));
+    // 생성 과제는 저장된 사본보다 지금의 템플릿 규칙을 우선(템플릿을 고치면 같이 따라오게)
+    const rules = PROGRAM_RELATION_RULES[st.id] || PROGRAM_RELATION_RULES[getMajorTemplateStage(st)?.id] || st.programRelationRules || [];
     const relationDetails = rules.map(rule => {
       const a = byName.get(rule.a), b = byName.get(rule.b);
       const aCells = a ? placed.get(a.id) || [] : [];
       const bCells = b ? placed.get(b.id) || [] : [];
       const hasBoth = aCells.length > 0 && bCells.length > 0;
-      const touching = hasBoth && adjacent(aCells, bCells);
+      const crossFloor = a && b && a.floor !== b.floor;
+      const touching = hasBoth && (crossFloor ? stacked(aCells, bCells) : touchSameFloor(aCells, bCells));
       const ok = hasBoth && (rule.type === "adjacent" ? touching : !touching);
-      return { ...rule, ok, hasBoth };
+      return { ...rule, ok, hasBoth, crossFloor };
     });
     const relationScore = relationDetails.length
       ? 8 * relationDetails.filter(r => r.ok).length / relationDetails.length
@@ -2417,7 +2401,7 @@
     const diagnostics = [
       ...areaDetails.filter(d => !d.ok).map(d => `프로그램 면적 부족: ${d.name} ${d.actual}/${d.required}칸`),
       ...options.filter(o => (wrongFloor.get(o.id) || []).length).map(o => `층별 배치 오류: ${o.name}은(는) ${o.floor}층 프로그램이나 다른 층에 배치됨`),
-      ...relationDetails.filter(r => !r.ok).map(r => `${r.label}: ${!r.hasBoth ? "두 실 모두 배치 필요" : r.type === "adjacent" ? "같은 층에서 인접 배치 필요" : "같은 층에서 직접 맞닿지 않도록 분리 필요"}`)
+      ...relationDetails.filter(r => !r.ok).map(r => `${r.label}: ${!r.hasBoth ? "두 실 모두 배치 필요" : r.type === "adjacent" ? (r.crossFloor ? "층이 달라 위아래로 겹치게 배치 필요" : "같은 층에서 인접 배치 필요") : (r.crossFloor ? "위아래로 겹치지 않게 배치 필요" : "같은 층에서 직접 맞닿지 않도록 분리 필요")}`)
     ];
     return { areaScore, relationScore, score: areaScore + relationScore, areaDetails, relationDetails, diagnostics };
   }
@@ -2586,6 +2570,8 @@
       showToast("bgm.mp3 파일을 게임 HTML과 같은 폴더에 넣어주세요.");
       return;
     }
+    // 음악을 켤 때만 파일을 불러옴(파일이 없어도 페이지를 열 때 콘솔 오류가 나지 않게)
+    if (!player.getAttribute("src")) player.src = "./bgm.mp3";
     player.volume = 0.32;
     player.loop = true;
     const playRequest = player.play();
@@ -2936,7 +2922,8 @@
     st.heights.length === GRID_SIZE &&
     st.target.every((row) => typeof row === "string" && row.length === GRID_SIZE && !row.includes("C") && row.includes("S")) &&
     st.heights.every((row) => Array.isArray(row) && row.length === GRID_SIZE);
-  let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
+  const MAX_GENERATED_STAGES = 30;
+  let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage).slice(-MAX_GENERATED_STAGES) : [])];
   let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
 
   let weaknessStats = storageGet("arch_mock_weakness", {});
@@ -3341,13 +3328,20 @@
       heights: emptyHeights,
       ruleType: base.ruleType,
       programTemplateId: base.id,
-      majorBrief: MAJOR_BRIEFS[base.id] ? JSON.parse(JSON.stringify(MAJOR_BRIEFS[base.id])) : null,
+      transform: { rot, mirrorH, mirrorV },
+      majorBrief: MAJOR_BRIEFS[base.id] ? { conditions: MAJOR_BRIEFS[base.id].conditions.map(transformText), floors: MAJOR_BRIEFS[base.id].floors.map(transformText) } : null,
       majorPrograms: MAJOR_PROGRAMS[base.id] ? JSON.parse(JSON.stringify(MAJOR_PROGRAMS[base.id])) : null,
       programRelationRules: PROGRAM_RELATION_RULES[base.id] ? JSON.parse(JSON.stringify(PROGRAM_RELATION_RULES[base.id])) : [],
       isGenerated: true
     };
 
     STAGES.push(newStage);
+    // 생성 과제는 최근 30개만 보관(가장 오래된 것부터 정리)
+    const generated = STAGES.filter((stage) => stage.isGenerated);
+    if (generated.length > MAX_GENERATED_STAGES) {
+      const drop = new Set(generated.slice(0, generated.length - MAX_GENERATED_STAGES));
+      STAGES = STAGES.filter((stage) => !drop.has(stage));
+    }
     storageSet("arch_mock_generated_stages", STAGES.filter((stage) => stage.isGenerated));
     initStageSelect();
     loadStage(STAGES.length - 1);
@@ -4068,20 +4062,30 @@
     return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
+  // 기록 코드: JSON → UTF-8 바이트(TextEncoder) → base64. 한글 닉네임도 안전
+  const SHARE_TOKEN_MAX = 400;
+  function bytesToBase64(bytes) { let bin = ""; bytes.forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); }
+  function base64ToBytes(b64) { const bin = atob(b64); return Uint8Array.from(bin, (ch) => ch.charCodeAt(0)); }
+
   function buildShareToken() {
-    const payload = { n: playerNick, s: totalStars(), a: avgBestScore() };
-    return "ARCH-" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const payload = { n: String(playerNick).slice(0, 14), s: totalStars(), a: avgBestScore() };
+    return "ARCH-" + bytesToBase64(new TextEncoder().encode(JSON.stringify(payload)));
   }
 
   function importShareToken(raw) {
-    const trimmed = raw.trim();
-    if (!trimmed.startsWith("ARCH-")) return false;
+    const trimmed = String(raw || "").trim();
+    if (!trimmed.startsWith("ARCH-") || trimmed.length > SHARE_TOKEN_MAX) return false;
+    const body = trimmed.slice(5);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body) || body.length % 4 !== 0) return false;
     try {
-      const data = JSON.parse(decodeURIComponent(escape(atob(trimmed.slice(5)))));
-      if (typeof data.n !== "string" || typeof data.s !== "number") return false;
-      const cleanName = data.n.slice(0, 14);
+      const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(base64ToBytes(body)));
+      if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+      if (typeof data.n !== "string" || !data.n.trim() || !Number.isFinite(data.s)) return false;
+      if (data.a !== undefined && !Number.isFinite(Number(data.a))) return false;
+      const cleanName = data.n.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 14);
+      if (!cleanName) return false;
       const existingIdx = importedRivals.findIndex((r) => r.name === cleanName);
-      const record = { name: cleanName, stars: Math.max(0, Math.min(999, data.s)), avg: Number(data.a) || 0 };
+      const record = { name: cleanName, stars: Math.max(0, Math.min(999, Math.round(data.s))), avg: Math.max(0, Math.min(100, Number(data.a) || 0)) };
       if (existingIdx >= 0) importedRivals[existingIdx] = record;
       else importedRivals.push(record);
       storageSet("arch_mock_rivals", importedRivals);
@@ -5386,10 +5390,9 @@
   function composeNoteCanvas(note) {
     const st = STAGES.find((x) => x.id === note.stageId) || { id: note.stageId, restrictedRows: [], restrictedCols: [], restrictedCoords: [] };
     const W = 1080, pad = 56, inner = W - pad * 2;
-    const cv = document.createElement("canvas");
-    cv.width = W; cv.height = 3600;
-    const c = cv.getContext("2d");
-    c.fillStyle = "#fbfaf7"; c.fillRect(0, 0, W, cv.height);
+    // 1차: 크기 1px 캔버스에 그려 실제 높이(y)만 잼 → 2차: 그 높이로 캔버스를 만들어 다시 그림(메모가 길어도 잘리지 않음)
+    const paint = (c, H) => {
+    c.fillStyle = "#fbfaf7"; c.fillRect(0, 0, W, H);
     let y = pad;
     const text = (t, size, color = "#16181c", weight = 400, font = FONT_SANS) => { c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; };
     const heading = (t) => {
@@ -5461,10 +5464,14 @@
 
     text("", 15, "#62656c", 500, FONT_MONO); c.fillText("ARCHTRAINER · 1·2·3교시 복합 트레이너", pad, y);
     y += pad - 20;
-
+    return Math.ceil(y);
+    };
+    const probe = document.createElement("canvas");
+    probe.width = W; probe.height = 1;
+    const height = paint(probe.getContext("2d"), 1);
     const out = document.createElement("canvas");
-    out.width = W; out.height = Math.ceil(y);
-    out.getContext("2d").drawImage(cv, 0, 0);
+    out.width = W; out.height = Math.min(height, 32000); // 브라우저 캔버스 높이 한계 안쪽
+    paint(out.getContext("2d"), out.height);
     return out;
   }
 
@@ -5531,6 +5538,13 @@
   // 실사 렌더가 아니라 아이소메트릭 일러스트. 같은 장면 함수를 시간 t로 그려 PNG(정지)와 영상(10초)에 함께 씀
   const RENDER_W = 1280, RENDER_H = 720, VIDEO_SEC = 10;
   const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조" };
+  // 재질별 공사: 골조 기간(f0~f1초), 외장이 따라붙는 간격(lag), 타워크레인 여부, 공정 이름
+  const BUILD_STYLE = {
+    concrete: { f1: 5.6, lag: 1.6, crane: true, frame: "콘크리트 골조", finish: "커튼월 외장" },
+    brick: { f1: 5.0, lag: 2.2, crane: true, frame: "콘크리트 골조", finish: "벽돌 쌓기" },
+    timber: { f1: 4.4, lag: 1.8, crane: false, frame: "목구조 세우기", finish: "외장 판재" },
+    steel: { f1: 4.0, lag: 2.4, crane: true, frame: "철골 세우기", finish: "유리 외장" }
+  };
   const ROOF_STYLE = {
     concrete: { kind: "slab", top: "#d9d7d1", parapetF: "#eeece7", parapetR: "#cfccc5" },
     frame: { kind: "none", top: "#c9c6bf", parapetF: "#bdb9b1", parapetR: "#aaa69e" },
@@ -5603,20 +5617,24 @@
     let { list, at } = scene;
     let build = null;
     if (buildT !== undefined) {
-      if (!scene._pieces) {
+      const BS = BUILD_STYLE[scene.material] || BUILD_STYLE.concrete;
+      if (!scene._pieces || scene._piecesMat !== scene.material) {
         const ps = [];
         scene.list.forEach((cell) => cell.floors.forEach((z, f) => { if (z) ps.push({ cell, f }); }));
         ps.sort((a, b) => a.f - b.f || (a.cell.c + a.cell.r) - (b.cell.c + b.cell.r) || a.cell.c - b.cell.c);
-        ps.forEach((p, i) => { p.frameAt = 1 + 4.6 * i / ps.length; p.doneAt = Math.min(7.2, p.frameAt + 1.6); });
+        ps.forEach((p, i) => { p.frameAt = 1 + (BS.f1 - 1) * i / ps.length; p.doneAt = Math.min(7.2, p.frameAt + BS.lag); });
         scene._pieces = ps;
+        scene._piecesMat = scene.material;
       }
       const state = new Map();
       scene._pieces.forEach((p) => state.set(`${p.cell.r},${p.cell.c},${p.f}`, buildT >= p.doneAt ? 2 : buildT >= p.frameAt ? 1 : 0));
-      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), floors: cell.floors.map((z, f) => { const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
+      const prog = new Map();
+      scene._pieces.forEach((p) => prog.set(`${p.cell.r},${p.cell.c},${p.f}`, Math.min(1, Math.max(0, (buildT - p.frameAt) / (p.doneAt - p.frameAt)))));
+      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), orig: cell.floors, prog: cell.floors.map((_, f) => prog.get(`${cell.r},${cell.c},${f}`) || 0), floors: cell.floors.map((z, f) => { const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
       const byKey = new Map(list.map((cell) => [`${cell.r},${cell.c}`, cell]));
       at = (cc, rr, f) => !!byKey.get(`${rr},${cc}`)?.floors[f];
       const ps = scene._pieces, framed = ps.filter((p) => buildT >= p.frameAt), done = ps.filter((p) => buildT >= p.doneAt).length;
-      build = { t: buildT, total: ps.length, framed: framed.length, done, topFloor: framed.length ? framed[framed.length - 1].f + 1 : 0, site: buildT < 8.6 };
+      build = { t: buildT, total: ps.length, framed: framed.length, done, topFloor: framed.length ? framed[framed.length - 1].f + 1 : 0, site: buildT < 8.6, style: BS };
     }
 
     // 하늘: 낮 → 저녁
@@ -5693,18 +5711,47 @@
 
     let canopyDrawn = false;
     // 한 면의 입면(용도별 재료) + 창 안 사람 실루엣
-    const facade = (cell, f, side) => {
+    const facade = (cell, f, side, zoneOverride) => {
       const z0 = f * FH, z1 = (f + 1) * FH, dark = side === "R";
       const a = side === "F" ? [cell.c, cell.r + 1] : [cell.c + 1, cell.r];
       const b = [cell.c + 1, cell.r + 1];
       const F = (u, zz) => P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, zz);
       const quad = (u0, u1, za, zb) => [F(u0, za), F(u1, za), F(u1, zb), F(u0, zb)];
-      const zone = cell.floors[f];
+      const zone = zoneOverride || cell.floors[f];
       if (zone === "frame") {
-        // 골조: 슬래브 띠 + 양끝 기둥 + 가새, 안이 비쳐 보임
-        poly(quad(0, 1, z0, z0 + 0.08), col("#c4c0b8"), "#5a5c60", 0.6);
-        line(F(0.03, z0), F(0.03, z1), "#6b6d70", 2.6); line(F(0.97, z0), F(0.97, z1), "#6b6d70", 2.6);
-        line(F(0.03, z0 + 0.08), F(0.97, z1), "rgba(214,138,40,0.7)", 1); line(F(0.97, z0 + 0.08), F(0.03, z1), "rgba(214,138,40,0.7)", 1);
+        const m = scene.material || "concrete", p = cell.prog ? cell.prog[f] : 1, H = z1 - z0;
+        if (m === "steel") {
+          // 철골: 검은 기둥·보 + X 가새 + 데크 슬래브
+          poly(quad(0, 1, z0, z0 + 0.05), col("#9a9ea3"), "#3a3e44", 0.5);
+          line(F(0.02, z0), F(0.02, z1), "#22252a", 3.4); line(F(0.98, z0), F(0.98, z1), "#22252a", 3.4);
+          line(F(0, z1 - 0.02), F(1, z1 - 0.02), "#22252a", 3);
+          line(F(0.04, z0 + 0.05), F(0.96, z1 - 0.04), "#a8442a", 1.3); line(F(0.96, z0 + 0.05), F(0.04, z1 - 0.04), "#a8442a", 1.3);
+        } else if (m === "timber") {
+          // 목구조: 나무 기둥(스터드) 촘촘히 + 위아래 깔도리
+          poly(quad(0, 1, z0, z0 + 0.06), col("#c9a777"), "#6b4b30", 0.5);
+          for (let i = 0; i <= 6; i++) line(F(i / 6, z0 + 0.06), F(i / 6, z1), col("#b98a55"), i % 6 === 0 ? 2.4 : 1.3);
+          line(F(0, z1 - 0.02), F(1, z1 - 0.02), col("#a87a48"), 2.2);
+          line(F(0.02, z0 + 0.06), F(0.5, z1 - 0.03), col("#a87a48"), 1);
+        } else {
+          // 콘크리트 골조: 막 부은 칸은 갈색 거푸집 + 동바리, 굳으면 회색
+          const fresh = p < 0.45;
+          poly(quad(0, 1, z1 - 0.1, z1), col(fresh ? "#b07a45" : "#c4c0b8"), "#5a5c60", 0.6);
+          poly(quad(0, 1, z0, z0 + 0.06), col("#c4c0b8"), "#5a5c60", 0.5);
+          line(F(0.03, z0), F(0.03, z1), col(fresh ? "#9a7046" : "#8f9095"), 3); line(F(0.97, z0), F(0.97, z1), col(fresh ? "#9a7046" : "#8f9095"), 3);
+          if (fresh) for (const u of [0.28, 0.5, 0.72]) line(F(u, z0 + 0.06), F(u, z1 - 0.1), "rgba(140,140,140,0.8)", 0.9);
+          if (m === "brick") {
+            // 벽돌조: 앞에 비계
+            for (const u of [0, 0.5, 1]) line(F(u, z0), F(u, z1 + 0.05), "rgba(201,162,39,0.9)", 0.9);
+            for (const k of [0.33, 0.66, 1]) line(F(0, z0 + H * k), F(1, z0 + H * k), "rgba(201,162,39,0.9)", 0.9);
+          }
+        }
+        // 벽돌·목조는 외벽이 아래에서 위로 차오름(쌓기·판재 붙이기)
+        if ((m === "brick" || m === "timber") && p > 0.3 && cell.orig) {
+          const zr = z0 + H * Math.min(1, (p - 0.3) / 0.7);
+          c.save(); c.beginPath(); quad(0, 1, z0, zr).forEach((pt, i) => (i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1]))); c.closePath(); c.clip();
+          facade({ ...cell, floors: cell.orig, prog: null }, f, side, cell.orig[f]);
+          c.restore();
+        }
         return;
       }
       const kind = zone === "sub" ? "core" : zone === "entry" ? (f === 0 && isLobbyCell(cell) ? "lobby" : "corridor") : "glass";
@@ -5816,6 +5863,7 @@
     if (build && build.site) {
       if (build.t < 6.5) scene.list.forEach((cell) => { if (cell.floors.some(Boolean)) rect(cell.c, cell.r, cell.c + 1, cell.r + 1, 0.006, col("#a08b6b"), "rgba(90,70,50,0.35)"); });
       fence([[-0.25, 8.25], [-0.25, -0.25], [8.25, -0.25]]);
+      if (build.style.crane) {
       // 크레인: 뒤쪽 모서리. 지브는 화면 가로에 가깝게 흔들려야 팔로 읽힘(정면 쪽이면 기둥처럼 보임)
       const B = [-0.14, -0.14], TOP = 2.95, ang = 0.25 + Math.sin(t * 0.55) * 0.3, dx = Math.cos(ang), dy = Math.sin(ang);
       for (const o of [[0, 0], [0.22, 0], [0, 0.22], [0.22, 0.22]]) line(P(B[0] + o[0], B[1] + o[1], 0), P(B[0] + o[0], B[1] + o[1], TOP), col("#d39a1e"), 1.6);
@@ -5829,6 +5877,10 @@
       const loadZ = Math.max(0.5, build.topFloor * FH + 0.45);
       line(P(tx, ty, TOP), P(tx, ty, loadZ + 0.12), "#2c3038", 0.8);
       rect(tx - 0.3, ty - 0.12, tx + 0.3, ty + 0.12, loadZ, col("#b9b5ac"), "#2c3038");
+      } else {
+        // 목조: 타워크레인 대신 마당에 쌓인 목재
+        for (let k = 0; k < 4; k++) rect(6.6, 7.0 - k * 0.0, 7.9, 7.45, 0.06 + k * 0.06, col(k % 2 ? "#c9a777" : "#b98a55"), "rgba(90,62,36,0.6)");
+      }
     }
 
     // 그리기 순서: 대각선 (c+r) 순으로 건물 칸과 나무 칸을 함께 → 앞이 뒤를 가림
@@ -5904,7 +5956,7 @@
     c.font = `12px ${FONT_MONO}`; c.fillText(`1KAN ARCHITECT · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
     if (build) {
       // 공정표: 단계 이름 + 진행 막대
-      const stage = build.t < 1 ? "착공 · 터파기" : build.framed < build.total ? `골조 공사 · ${build.topFloor}F` : build.done < build.total ? "외장 공사" : "준공";
+      const stage = build.t < 1 ? "착공 · 터파기" : build.framed < build.total ? `${build.style.frame} · ${build.topFloor}F` : build.done < build.total ? build.style.finish : "준공";
       const pct = Math.round(100 * (build.framed + build.done) / (2 * Math.max(1, build.total)));
       c.fillStyle = "rgba(251,250,247,0.92)"; c.fillRect(24, 22, 250, 58);
       c.strokeStyle = "#16181c"; c.lineWidth = 1.5; c.strokeRect(24, 22, 250, 58);
