@@ -2,8 +2,9 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
+  <meta name="description" content="칸을 칠하면 건물이 지어집니다. 평면을 짜고 단면·3D로 확인한 뒤, 공사부터 이용까지 영상으로 남기는 건축 놀이." />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARCH FREE · 자유 설계</title>
+  <title>1KAN ARCHITECT · 한 칸 건축</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1541,7 +1542,7 @@
   <div id="menuBackdrop" class="menu-backdrop"></div>
   <header id="appHeader" class="app-header">
     <div class="header-left">
-      <span class="brand-mark"><span class="brand-dot"></span>ARCH<span class="brand-thin">FREE</span><span class="brand-sub">자유 설계</span></span>
+      <span class="brand-mark"><span class="brand-dot"></span>1KAN<span class="brand-thin">ARCHITECT</span><span class="brand-sub">한 칸 건축</span></span>
       <select id="stageSelect" aria-label="과제 선택"></select>
       <span id="timerPill" class="pill hud"><span class="hud-k">TIME</span><span id="timerText">10:00</span></span>
       <span class="pill hud" id="trustPill" title="남은 제출 기회"><span class="hud-k">검토</span><span id="trustHearts"></span></span>
@@ -5900,7 +5901,7 @@
     c.font = `600 14px ${FONT_SANS}`; c.textAlign = "center"; c.fillText("N", np[0], np[1]);
     c.textAlign = "left"; c.font = `600 15px ${FONT_SANS}`;
     c.fillText(scene.title, 28, H - 44);
-    c.font = `12px ${FONT_MONO}`; c.fillText(`ARCHTRAINER · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
+    c.font = `12px ${FONT_MONO}`; c.fillText(`1KAN ARCHITECT · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
     if (build) {
       // 공정표: 단계 이름 + 진행 막대
       const stage = build.t < 1 ? "착공 · 터파기" : build.framed < build.total ? `골조 공사 · ${build.topFloor}F` : build.done < build.total ? "외장 공사" : "준공";
