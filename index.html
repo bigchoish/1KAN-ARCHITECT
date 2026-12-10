@@ -1478,7 +1478,9 @@
     body.free-mode #panel-mass > div:first-child { flex-wrap: wrap; gap: 6px; }
     body.free-mode #panel-mass > div:first-child > div { flex: 1 1 100%; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     body.free-mode #panel-mass > div:first-child button { min-height: 32px; padding: 3px 4px; font-size: 12px; white-space: nowrap; }
-    #projectName, #roadSelect { display: none; }
+    #projectName, #roadSelect, #useSelect { display: none; }
+    body.free-mode #useSelect { display: inline-block; min-height: 36px; }
+    body.free-mode.mobile-nav-active #useSelect { font-size: 12px; padding: 3px 4px; max-width: 76px; }
     body.free-mode #projectName { display: inline-block; flex: 1 1 200px; min-width: 0; max-width: 320px; min-height: 36px; padding: 4px 8px; font: inherit; font-weight: 700; border: 1px solid var(--line); background: var(--surface); }
     body.free-mode #roadSelect { display: inline-block; min-height: 36px; }
     body.free-mode.mobile-nav-active #projectName { flex: 1 1 auto; max-width: none; font-size: 13px; border-color: transparent; border-bottom: 1px dashed var(--line); background: transparent; padding: 4px 2px; }
@@ -1531,10 +1533,6 @@
       <details class="settings-menu" id="settingsMenu">
         <summary>설정</summary>
         <div class="settings-panel">
-          <label>난이도<select id="trackModeSelect" aria-label="난이도 모드">
-            <option value="major">전공자 (합격 80%)</option>
-            <option value="nonmajor">비전공자 (합격 70%)</option>
-          </select></label>
           <label>제한 시간<select id="timerPresetSelect" aria-label="제한 시간">
             <option value="auto">자동 (과제 규모)</option>
             <option value="600">10분 (숙련 도전)</option>
@@ -1678,8 +1676,8 @@
             <strong id="statGross">0</strong>칸
           </div>
           <div class="stat-box">
-            <span>최고층 · 코어/법규</span>
-            <strong id="statMaxFloor">-</strong> · <strong id="lawViolationBadge" style="font-size:10.5px;">준수 중</strong>
+            <span>최고층</span>
+            <strong id="statMaxFloor">-</strong>
           </div>
         </div>
 
@@ -1754,9 +1752,8 @@
           <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: 1fr; gap:5px; margin-bottom:10px;">
           <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선선 ON</button>
-          <button type="button" id="toggleRuleOverlayBtn" class="active-toggle">법규·코어경고 ON</button>
         </div>
 
         <div style="border-top:1px solid var(--line); padding-top:8px;">
@@ -3614,7 +3611,7 @@
   let floorBuildMode = "single";
   let viewLayerFilter = "all";
   let showFlowOverlay = true;
-  let showRuleOverlay = true;
+  const showRuleOverlay = false; // 이 버전은 법규·코어 경고 없음
   let show3DFlow = false;
 
   let isDrawing = false;
@@ -3952,8 +3949,7 @@
 
     const resA = drawSingleSection(sectionCanvasA, secCtxA, wrapA, sectionIndexA, null, sectionAxisA);
     const lineLabelA = `A-A'(${sectionLineLabel(sectionAxisA, sectionIndexA)})`;
-    const zNames = { entry: "로비", main: "메인", sub: "서브/코어", garden: "정원" };
-    const zonesTextA = resA.zoneSet.size > 0 ? Array.from(resA.zoneSet).map((z) => zNames[z] || z).join("·") : "없음";
+    const zonesTextA = resA.zoneSet.size > 0 ? Array.from(resA.zoneSet).map((z) => ZONE_SHORT[z] || z).join(", ") : "없음";
 
     if (dualSectionMode) {
       const resB = drawSingleSection(sectionCanvasB, secCtxB, wrapB, sectionIndexB, null, sectionAxisB);
@@ -4216,29 +4212,6 @@
     }
 
     renderFloorConditionBar();
-
-    const { lawViolations, natureViolations } = countSiteViolations(st, gridState);
-    const coreCheck = checkVerticalCoreIntegrity(gridState);
-    const badge = document.getElementById("lawViolationBadge");
-    if (natureViolations > 0) {
-      badge.textContent = `수목/연못 침범 ${natureViolations}칸`;
-      badge.style.color = "var(--danger)";
-    } else if (lawViolations > 0) {
-      badge.textContent = `법규위반 ${lawViolations}칸`;
-      badge.style.color = "var(--danger)";
-    } else if (footprint > maxFp) {
-      badge.textContent = `건폐초과 +${footprint - maxFp}칸`;
-      badge.style.color = "var(--danger)";
-    } else if (coreCheck.requiresCore && !coreCheck.hasAnySub) {
-      badge.textContent = `${coreCheck.maxBuildingFloor}F 코어(서브) 누락`;
-      badge.style.color = "var(--danger)";
-    } else if (coreCheck.requiresCore && !coreCheck.hasContinuousCore) {
-      badge.textContent = `코어 수직불연속(1~${coreCheck.maxBuildingFloor}F)`;
-      badge.style.color = "var(--danger)";
-    } else {
-      badge.textContent = "준수 중";
-      badge.style.color = "var(--success)";
-    }
   }
 
   function renderCharacter(mood = "idle") {
@@ -4599,7 +4572,7 @@
           else if (isPond) cellEl.innerHTML = `<span class="sym-pond"></span><span class="site-marker-sub">연못</span>`;
           else cellEl.innerHTML = ghostFloor ? `<span class="cell-floor">${ghostFloor}F</span>` : "";
         } else if (zone === "garden") {
-          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "수목정원" : isPond ? "수변" : "정원"}</span>`;
+          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "수목정원" : isPond ? "수변" : ZONE_SHORT.garden}</span>`;
         } else {
           const activeFloors = [0, 1, 2].filter((f) => data.floors[f]).map((f) => f + 1);
           const floorBadge = viewLayerFilter === "all"
@@ -5247,7 +5220,7 @@
       return {
         zone: getCellPrimaryZone(c),
         height: getCellHeight(c),
-        label: top >= 0 ? (names.get(c.programs?.[top]) || (top > 0 && c.floors[top] === "entry" ? "복도" : ZONE_SHORT[c.floors[top]])) : c.garden ? "정원" : ""
+        label: top >= 0 ? (names.get(c.programs?.[top]) || (top > 0 && c.floors[top] === "entry" ? "복도" : ZONE_SHORT[c.floors[top]])) : c.garden ? ZONE_SHORT.garden : ""
       };
     });
   }
@@ -6845,29 +6818,6 @@
     });
   });
 
-  const trackModeSelect = document.getElementById("trackModeSelect");
-  trackModeSelect.value = trackMode;
-  trackModeSelect.addEventListener("change", (e) => {
-    trackMode = e.target.value;
-    storageSet("arch_mock_track_mode", trackMode);
-    updatePassTargetUI();
-    updateClearedBadge();
-    renderProgramPalette();
-    refreshStageHeaderLabels();
-    document.getElementById("lawBanner").firstElementChild.textContent = `${formatHintByMode(trackMode === "major" ? getMajorLawNote(STAGES[currentStageIdx]) : STAGES[currentStageIdx].lawNote)}`;
-    updateHintButtons();
-    renderHints();
-    renderQuickBriefCard();
-    renderRelationDiagram(false);
-    renderGrid();
-    renderFloorConditionBar();
-    showToast(
-      trackMode === "nonmajor"
-        ? "비전공자 모드(용어 풀이·70% 합격 기준)로 전환되었습니다."
-        : "전공자 모드(실전 용어·80% 합격 기준)로 전환되었습니다."
-    );
-  });
-
   const timerPresetSelect = document.getElementById("timerPresetSelect");
   timerPresetSelect.value = timerPreset;
   timerPresetSelect.addEventListener("change", (e) => {
@@ -6908,13 +6858,6 @@
     e.currentTarget.textContent = showFlowOverlay ? "동선선 ON" : "동선선 OFF";
     e.currentTarget.classList.toggle("active-toggle", showFlowOverlay);
     renderFlowOverlay();
-  });
-
-  document.getElementById("toggleRuleOverlayBtn").addEventListener("click", (e) => {
-    showRuleOverlay = !showRuleOverlay;
-    e.currentTarget.textContent = showRuleOverlay ? "법규·코어경고 ON" : "법규·코어경고 OFF";
-    e.currentTarget.classList.toggle("active-toggle", showRuleOverlay);
-    renderGrid();
   });
 
   document.getElementById("toggle3DFlowBtn").addEventListener("click", (e) => {
@@ -7244,7 +7187,7 @@
       }).join("") + `<button type="button" class="tray-chip${selectedZone === "garden" && !selectedProgram ? " cur" : ""}" data-zone="garden"><i style="background:${dot.garden}"></i>정원</button>`;
     } else {
       document.getElementById("trayHeadText").textContent = trackMode === "major" ? `${floor}F 계획 없음 · 조닝 선택` : `${floor}F 조닝 선택 · 칸을 탭하면 배치`;
-      box.innerHTML = [["entry", "진입/복도"], ["main", "메인"], ["sub", "서브/코어"], ["garden", "정원"]]
+      box.innerHTML = ["entry", "main", "sub", "garden"].map((z) => [z, ZONE_SHORT[z]])
         .map(([z, n]) => `<button type="button" class="tray-chip${selectedZone === z && !selectedProgram && selectedHeight ? " cur" : ""}" data-zone="${z}"><i style="background:${dot[z]}"></i>${n}</button>`).join("");
     }
     box.querySelectorAll(".tray-chip").forEach((b) => b.addEventListener("click", () => {
@@ -7283,7 +7226,7 @@
   const FREE_STAGE = {
     id: "free_design", programName: "자유 설계", frontageDirs: ["S"],
     typology: "자유 설계", blindTypology: "자유 설계", title: "나의 건축", blindTitle: "나의 건축",
-    client: "8×8 대지 · 최대 3층 · 조닝 4종으로 자유롭게", lawNote: "제약 없는 자유 대지",
+    client: "8×8 대지 · 최대 3층 · 용도를 고르고 자유롭게", lawNote: "제약 없는 자유 대지",
     maxFootprint: 64, restrictedRows: [], restrictedCols: [], restrictedCoords: [], protectedTrees: [], pondCoords: [],
     baseHints: [], extraHints: [], revealSummary: "",
     target: Array(GRID_SIZE).fill(".".repeat(GRID_SIZE)), heights: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0)), ruleType: "free"
@@ -7306,10 +7249,35 @@
   roadSel.id = "roadSelect"; roadSel.setAttribute("aria-label", "도로 방향");
   roadSel.innerHTML = ROADS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   roadSel.value = ROADS.some(([v]) => v === FREE_STAGE.frontageDirs.join(",")) ? FREE_STAGE.frontageDirs.join(",") : "S";
-  stageSelect.after(nameInput, roadSel);
+  // 건축물 용도: 고르면 조닝 4종의 이름만 바뀜(색·동선 규칙은 그대로)
+  const USES = {
+    house: ["집", { entry: "현관·복도", main: "거실·방", sub: "계단·욕실", garden: "마당" }],
+    office: ["회사", { entry: "로비·복도", main: "사무실", sub: "계단·화장실", garden: "휴게정원" }],
+    cafe: ["카페", { entry: "입구·카운터", main: "객석", sub: "주방·계단", garden: "테라스" }],
+    gallery: ["갤러리", { entry: "로비·복도", main: "전시실", sub: "수장고·계단", garden: "조각정원" }],
+    school: ["학교", { entry: "현관·복도", main: "교실", sub: "계단·화장실", garden: "운동장" }]
+  };
+  let buildingUse = freeSaved && USES[freeSaved.use] ? freeSaved.use : "house";
+  const useSel = document.createElement("select");
+  useSel.id = "useSelect"; useSel.setAttribute("aria-label", "건축물 용도");
+  useSel.innerHTML = Object.entries(USES).map(([v, [t]]) => `<option value="${v}">${t}</option>`).join("");
+  useSel.value = buildingUse;
+  stageSelect.after(nameInput, useSel, roadSel);
+
+  function applyUse() {
+    Object.assign(ZONE_SHORT, USES[buildingUse][1]);
+    document.querySelectorAll(".zone-btn").forEach((btn, i) => { btn.lastChild.textContent = `${i + 1}. ${ZONE_SHORT[btn.dataset.zone]}`; });
+  }
+  applyUse();
+  useSel.addEventListener("change", () => {
+    buildingUse = useSel.value;
+    applyUse();
+    renderGrid(); renderTrayChips(); drawSectionView();
+    saveFreeDesign();
+  });
 
   function saveFreeDesign() {
-    storageSet(FREE_KEY, { name: FREE_STAGE.title, roads: FREE_STAGE.frontageDirs, grid: gridState });
+    storageSet(FREE_KEY, { name: FREE_STAGE.title, use: buildingUse, roads: FREE_STAGE.frontageDirs, grid: gridState });
   }
   let freeSaveTimer = null;
   const baseRenderGrid = renderGrid;
