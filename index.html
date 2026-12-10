@@ -5939,7 +5939,8 @@
           const z1 = (f + 1) * FH, pz = z1 + 0.09;
           const R = cell.floors[f] === "frame" ? ROOF_STYLE.frame : ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
           const roofGarden = cell.floors[f + 1] === "garden";
-          if (!roofGarden && cell.floors[f] !== "frame" && scene.roof && scene.roof !== "flat") { pitchedRoof(cell, f, z1); continue; }
+          // 경사지붕은 그 칸의 진짜 최상층에만. 위에 다시 층이 있는 빈 층(보이드·필로티 아래)은 평슬래브
+          if (!roofGarden && cell.floors[f] !== "frame" && f === h - 1 && scene.roof && scene.roof !== "flat") { pitchedRoof(cell, f, z1); continue; }
           rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(roofGarden ? "#a9c98c" : R.top), "#2c3038");
           if (roofGarden) {
             // 옥상정원: 잔디 + 데크 띠 + 작은 나무(칸마다 번갈아)
