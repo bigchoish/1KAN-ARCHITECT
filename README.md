@@ -4,7 +4,7 @@
 
 8×8 대지에 칸을 하나씩 칠해 평면을 짜고, 단면과 3D로 확인한 뒤, **공사부터 실제 이용까지** 영상으로 남기는 건축 놀이입니다. 설치 없이 브라우저에서 바로 됩니다.
 
-**▶ 플레이: https://bigchoish.github.io/1kan-architect/**
+**▶ 플레이: https://bigchoish.github.io/1KAN-ARCHITECT/**
 
 ## 할 수 있는 것
 
