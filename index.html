@@ -1338,6 +1338,23 @@
     #randomLookBtn { border-color: var(--accent); color: var(--accent); }
     .render-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; margin-top: 10px; }
     .render-status { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+    .render-engine { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 4px; margin-top: 8px; }
+    .render-engine span { font-size: 12px; color: var(--ink-muted); padding-right: 4px; }
+    .engine-btn { min-height: 34px; padding: 3px 6px; font-size: 12px; }
+    .engine-btn.active, .engine-btn.active:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .mat-btn.locked { color: var(--ink-muted); border-style: dashed; }
+    .skin-stars { align-self: center; text-align: center; font-size: 12px; font-family: var(--mono); color: #b7791f; }
+    .inspect-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; padding: 8px 10px; border: 1.5px solid var(--ink); background: #fff8e6; font-size: 12.5px; font-weight: 600; }
+    .inspect-banner[hidden] { display: none; }
+    .inspect-banner button { min-height: 30px; padding: 2px 10px; font-size: 12px; }
+    .inspect-card { max-width: 460px; }
+    .inspect-list { list-style: none; margin: 8px 0; padding: 0; font-size: 13px; }
+    .inspect-list li { display: grid; grid-template-columns: 22px 1fr; gap: 4px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .inspect-list li b { font-weight: 700; }
+    .inspect-list li small { grid-column: 2; color: var(--ink-muted); font-size: 11.5px; }
+    .inspect-list .ok { color: var(--success); } .inspect-list .no { color: var(--accent); } .inspect-list .bonus { color: #b7791f; }
+    .inspect-stars { font-size: 26px; color: #f59e0b; letter-spacing: 2px; }
+    .inspect-unlock { margin: 6px 0; padding: 7px 9px; background: #fff3d6; font-size: 12.5px; font-weight: 600; }
 
     /* 이미지 저장 · 오답노트 */
     .mini-save { position: absolute; right: 0; top: -2px; min-height: 24px !important; padding: 2px 8px !important; font-size: 10.5px !important; font-family: var(--mono); }
@@ -1475,8 +1492,8 @@
     body.free-mode #notesBtn, body.free-mode #leaderboardBtn, body.free-mode #helpBtn,
     body.free-mode .settings-panel > label, body.free-mode #blindTypologyBtn,
     body.free-mode .top-summary-strip, body.free-mode #typologyPill, body.free-mode #stageClearedBadge,
-    body.free-mode #pcHintBtn, body.free-mode #peekBtn, body.free-mode #trayPeekBtn, body.free-mode #pcSubmitBtn, body.free-mode .tab-bar,
-    body.free-mode #panel-brief, body.free-mode #panel-client, body.free-mode #mobileSubmitBtn, body.free-mode #mobileHintBtn,
+    body.free-mode #pcHintBtn, body.free-mode #peekBtn, body.free-mode #trayPeekBtn, body.free-mode .tab-bar,
+    body.free-mode #panel-brief, body.free-mode #panel-client, body.free-mode #mobileHintBtn,
     body.free-mode #relationChipBar, body.free-mode #floorConditionBar, body.free-mode #quickBriefCard,
     body.free-mode .mobile-nav-btn[data-mview="brief"], body.free-mode .mobile-nav-btn[data-mview="client"] { display: none !important; }
     body.free-mode .mobile-bottom-nav { grid-template-columns: repeat(2, 1fr); } /* 가로 레일(1열) 규칙이 더 구체적이라 그쪽이 이김 */
@@ -1524,6 +1541,7 @@
     .relation-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 10px; color: var(--ink-muted); font-family: var(--mono); }
     .relation-legend i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
   </style>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -1636,11 +1654,11 @@
 
         <div id="panel-mass" class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:11.5px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠 확대)</span>
+            <span style="font-size:11.5px; font-weight:700;">3D로 보기 (끌어서 돌리기 · 휠로 확대)</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" id="toggle3DFlowBtn">3D 동선 OFF</button>
+              <button type="button" id="toggle3DFlowBtn">다니는 길 OFF</button>
               <button type="button" id="save3DPngBtn">PNG</button>
-              <button type="button" id="openRender3DBtn" class="btn-submit">투시도·영상</button>
+              <button type="button" id="openRender3DBtn" class="btn-submit">완성 그림·영상</button>
               <button type="button" id="resetViewBtn">시점 초기화</button>
             </div>
           </div>
@@ -1728,12 +1746,12 @@
           </div>
           <div class="compass-bar" style="margin-top:4px; margin-bottom:0; justify-content:center; position:relative;">
             <span id="southCompassLabel">▼ S (남측)</span>
-            <button type="button" id="savePlanPngBtn" class="mini-save">배치도 PNG</button>
+            <button type="button" id="savePlanPngBtn" class="mini-save">평면 PNG</button>
           </div>
         </div>
 
         <div id="planTray" class="plan-tray">
-        <div class="tray-head"><span id="trayHeadText">실 선택</span><button type="button" id="trayPeekBtn" class="tray-peek">엿보기 (-3)</button></div>
+        <div class="tray-head"><span id="trayHeadText">공간 고르기</span><button type="button" id="trayPeekBtn" class="tray-peek">엿보기 (-3)</button></div>
         <div id="trayChips" class="tray-chips"></div>
         <div class="plan-actions">
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
@@ -1750,7 +1768,7 @@
     <aside id="rightToolPanel" class="col-right right-panel">
       <div class="card">
         <div class="section-title">
-          <span>공간 조닝 (1~4)</span>
+          <span>공간 고르기 (1~4)</span>
           <span style="font-size:10px; font-weight:600; color:var(--accent);">스크롤 고정</span>
         </div>
         <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; margin-bottom:10px;">
@@ -1765,19 +1783,19 @@
           <div style="font-size:10px; color:var(--muted); margin-top:7px; line-height:1.45;">프로그램을 선택한 뒤 평면의 칸을 클릭하세요. 색상은 기능군별로 유지되고, 칸에는 개별 실명이 표시됩니다.</div>
         </div>
 
-        <div class="section-title"><span>적층 방식 · 층은 도면 위 탭 (Q, W, E)</span></div>
+        <div class="section-title"><span>쌓는 방법 · 층은 도면 위 탭 (Q, W, E)</span></div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:6px;">
-          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별 배치</button>
-          <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
+          <button type="button" class="f-mode-btn active" data-bmode="single">고른 층에만 칠하기</button>
+          <button type="button" class="f-mode-btn" data-bmode="stack">1층부터 고른 층까지 쌓기</button>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr; gap:5px; margin-bottom:10px;">
-          <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선선 ON</button>
+          <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">다니는 길 표시 ON</button>
         </div>
 
         <div style="border-top:1px solid var(--line); padding-top:8px;">
           <div class="section-title" style="margin-bottom:5px;">
-            <span>단면도</span>
+            <span>잘라 본 모습(단면)</span>
             <div style="display:flex; gap:4px;">
               <button type="button" id="saveSectionPngBtn" style="min-height:28px; padding:2px 7px;">PNG</button>
               <button type="button" id="toggleDualSectionBtn" style="min-height:28px; padding:2px 7px;">A/B 비교</button>
@@ -1876,14 +1894,35 @@
   </div>
 
   <!-- 안내 모달 -->
+  <!-- 준공 검사 결과 -->
+  <div id="inspectModal" class="modal-backdrop">
+    <div class="modal-card inspect-card">
+      <h3 id="inspectTitle" style="margin:0 0 4px;"></h3>
+      <div id="inspectStars" class="inspect-stars"></div>
+      <ul id="inspectList" class="inspect-list"></ul>
+      <div id="inspectUnlock" class="inspect-unlock" hidden></div>
+      <p id="inspectTotal" style="margin:6px 0 10px; font-size:12px; color:var(--ink-muted);"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="inspectCloseBtn">도면 더 다듬기</button>
+        <button type="button" id="inspectShowBtn" class="btn-submit">공사·입주 장면 보기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 완성작 투시도 · 이용 장면 영상 -->
   <div id="renderModal" class="modal-backdrop">
     <div class="modal-card render-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <h3 style="margin:0;">완성작 투시도</h3>
+        <h3 style="margin:0;">완성 그림·영상</h3>
         <button type="button" id="renderCloseBtn">닫기</button>
       </div>
+      <div id="inspectBanner" class="inspect-banner" hidden><span id="inspectBannerText"></span><button type="button" id="inspectBannerBtn">검사표 보기</button></div>
       <canvas id="renderCanvas" width="1280" height="720"></canvas>
+      <div class="render-engine" role="group" aria-label="저장할 그림 방식">
+        <span>그림 방식</span>
+        <button type="button" class="engine-btn" data-engine="2d">지금 화면 그대로</button>
+        <button type="button" class="engine-btn" data-engine="3d">3D 모형</button>
+      </div>
       <div class="render-view" role="group" aria-label="보는 방향">
         <button type="button" id="viewLeftBtn" aria-label="왼쪽으로 돌리기">⟲ 돌리기</button>
         <span id="viewLabel">도로 쪽 정면</span>
@@ -1895,6 +1934,12 @@
         <button type="button" class="mat-btn" data-mat="brick" title="조적조(벽돌)">벽돌조</button>
         <button type="button" class="mat-btn" data-mat="timber" title="목조">목조</button>
         <button type="button" class="mat-btn" data-mat="steel" title="철골조">철골조</button>
+      </div>
+      <div class="render-material render-skins" role="group" aria-label="별을 모아 여는 외장">
+        <button type="button" class="mat-btn" data-mat="white" data-name="하얀 지중해">하얀 지중해</button>
+        <button type="button" class="mat-btn" data-mat="pastel" data-name="파스텔">파스텔</button>
+        <button type="button" class="mat-btn" data-mat="blackbrick" data-name="검은 벽돌">검은 벽돌</button>
+        <span id="skinStars" class="skin-stars"></span>
       </div>
       <div class="render-season" role="group" aria-label="계절">
         <button type="button" class="season-btn" data-season="spring">봄</button>
@@ -1914,7 +1959,7 @@
         <button type="button" class="vmode-btn" data-vmode="build">공사 과정</button>
       </div>
       <div class="render-actions">
-        <button type="button" id="renderPngBtn">투시도 PNG</button>
+        <button type="button" id="renderPngBtn">그림 저장 (PNG)</button>
         <button type="button" id="galleryAddBtn">모음에 담기</button>
         <button type="button" class="btn-submit" id="renderVideoBtn">영상 저장 (10초)</button>
       </div>
@@ -5380,17 +5425,37 @@
     return String(text).replace(/[^0-9A-Za-z가-힣 _.-]/g, "").replace(/\s+/g, " ").trim().slice(0, 40) || "도면";
   }
 
+  // 파일 내려받기: Claude 안에서 열면 Claude의 저장 창으로, 일반 웹(GitHub Pages 등)에서는 바로 내려받기
+  async function saveFile(blob, filename) {
+    if (window.claude && typeof window.claude.use === "function") {
+      let dl = null;
+      try { dl = await window.claude.use("downloads"); } catch (_) { dl = null; }
+      if (dl) {
+        try { await dl.save({ filename, data: blob }); return true; }
+        catch (e) {
+          if (e && e.code === "declined") { showToast("저장을 취소했습니다."); return false; }
+          if (e && e.code === "rate_limited") { showToast("저장 창이 이미 열려 있습니다. 잠시 뒤 다시 눌러 주세요."); return false; }
+          if (e && e.code === "host_unavailable") { showToast("이 앱에서는 파일을 저장할 수 없습니다. 브라우저나 컴퓨터에서 열어 저장해 주세요."); return false; }
+          showToast("파일을 저장하지 못했습니다."); return false;
+        }
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return true;
+  }
+  function dataUrlToBlob(url) {
+    const [head, b64] = url.split(","), mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+    const bin = atob(b64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: mime });
+  }
   function downloadCanvas(canvas, name) {
     canvas.toBlob((blob) => {
       if (!blob) { showToast("이미지를 만들지 못했습니다."); return; }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${safeFileName(name)}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      showToast("이미지를 저장했습니다.");
+      saveFile(blob, `${safeFileName(name)}.png`).then((ok) => { if (ok) showToast("이미지를 저장했습니다."); });
     }, "image/png");
   }
 
@@ -5605,23 +5670,34 @@
   // ===== 완성작 투시도 · 이용 장면 영상 =====
   // 실사 렌더가 아니라 아이소메트릭 일러스트. 같은 장면 함수를 시간 t로 그려 PNG(정지)와 영상(10초)에 함께 씀
   const RENDER_W = 1280, RENDER_H = 720, VIDEO_SEC = 10;
-  const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조" };
+  const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조", white: "하얀 지중해", pastel: "파스텔", blackbrick: "검은 벽돌" };
+  // 준공 검사로 모은 별로 여는 외장(별 개수)
+  const SKIN_NEED = { white: 3, pastel: 6, blackbrick: 10 };
+  const FREE_STARS_KEY = "arch_free_stars";
+  function freeStarsTotal() { const m = storageGet(FREE_STARS_KEY, {}); return m && typeof m === "object" ? Object.values(m).reduce((a, v) => a + (+v || 0), 0) : 0; }
+  const skinLocked = (mat) => (SKIN_NEED[mat] || 0) > freeStarsTotal();
   // 재질별 공사: 골조 기간(f0~f1초), 외장이 따라붙는 간격(lag), 타워크레인 여부, 공정 이름
   const BUILD_STYLE = {
-    concrete: { f1: 5.6, lag: 1.6, crane: true, frame: "콘크리트 골조", finish: "커튼월 외장" },
-    brick: { f1: 5.0, lag: 2.2, crane: true, frame: "콘크리트 골조", finish: "벽돌 쌓기" },
-    timber: { f1: 4.4, lag: 1.8, crane: false, frame: "목구조 세우기", finish: "외장 판재" },
-    steel: { f1: 4.0, lag: 2.4, crane: true, frame: "철골 세우기", finish: "유리 외장" }
+    concrete: { f1: 5.6, lag: 1.6, crane: true, frame: "콘크리트 뼈대", finish: "유리 벽 붙이기" },
+    brick: { f1: 5.0, lag: 2.2, crane: true, frame: "콘크리트 뼈대", finish: "벽돌 쌓기" },
+    timber: { f1: 4.4, lag: 1.8, crane: false, frame: "나무 뼈대 세우기", finish: "나무 판 붙이기" },
+    steel: { f1: 4.0, lag: 2.4, crane: true, frame: "철골 뼈대 세우기", finish: "유리 벽 붙이기" },
+    white: { f1: 5.2, lag: 2.0, crane: true, frame: "콘크리트 뼈대", finish: "하얀 벽 바르기" },
+    pastel: { f1: 4.8, lag: 2.0, crane: false, frame: "콘크리트 뼈대", finish: "파스텔 칠하기" },
+    blackbrick: { f1: 5.0, lag: 2.2, crane: true, frame: "콘크리트 뼈대", finish: "검은 벽돌 쌓기" }
   };
   const ROOF_STYLE = {
     concrete: { kind: "slab", top: "#d9d7d1", parapetF: "#eeece7", parapetR: "#cfccc5" },
     frame: { kind: "none", top: "#c9c6bf", parapetF: "#bdb9b1", parapetR: "#aaa69e" },
     brick: { kind: "membrane", top: "#6d6f73", parapetF: "#b5583d", parapetR: "#9c4a33" },
     timber: { kind: "green", top: "#87a861", parapetF: "#c0925f", parapetR: "#a07448" },
-    steel: { kind: "metal", top: "#b9bec4", parapetF: "#3a3e44", parapetR: "#2b2e33" }
+    steel: { kind: "metal", top: "#b9bec4", parapetF: "#3a3e44", parapetR: "#2b2e33" },
+    white: { kind: "slab", top: "#f1eee8", parapetF: "#fbfaf6", parapetR: "#e4e0d6" },
+    pastel: { kind: "slab", top: "#efe6dc", parapetF: "#f4c3cf", parapetR: "#dcaebb" },
+    blackbrick: { kind: "membrane", top: "#4a4b4f", parapetF: "#3d3b3e", parapetR: "#2a292b" }
   };
   // 경사지붕 마감색 [앞 경사면, 뒤 경사면]: 금속 · 기와 · 아스팔트슁글 · 강판
-  const PITCH_COLOR = { concrete: ["#7d8187", "#6a6e74"], brick: ["#a5452e", "#8a3826"], timber: ["#5f6a5a", "#4d574a"], steel: ["#a3aab1", "#8a9198"] };
+  const PITCH_COLOR = { concrete: ["#7d8187", "#6a6e74"], brick: ["#a5452e", "#8a3826"], timber: ["#5f6a5a", "#4d574a"], steel: ["#a3aab1", "#8a9198"], white: ["#c96a3c", "#a9552f"], pastel: ["#e58f7a", "#c97563"], blackbrick: ["#2f2e31", "#232225"] };
   const ROOF_NAMES = { flat: "평지붕", gable: "박공", saw: "톱날" };
   let renderRoof = storageGet("arch_mock_render_roof", "flat");
   if (!ROOF_NAMES[renderRoof]) renderRoof = "flat";
@@ -5637,7 +5713,7 @@
   let renderSeason = storageGet("arch_mock_render_season", "summer");
   if (!SEASONS[renderSeason]) renderSeason = "summer";
   const renderView = { turn: 0, low: false };
-  if (!MATERIAL_NAMES[renderMaterial]) renderMaterial = "concrete";
+  if (!MATERIAL_NAMES[renderMaterial] || skinLocked(renderMaterial)) renderMaterial = "concrete";
   const renderCanvas = document.getElementById("renderCanvas");
   const rctx = renderCanvas.getContext("2d");
   let renderScene = null, renderAnimId = null, renderClock = 0, renderRecording = false;
@@ -5832,14 +5908,14 @@
           poly(quad(0, 1, z0, z0 + 0.06), col("#c4c0b8"), "#5a5c60", 0.5);
           line(F(0.03, z0), F(0.03, z1), col(fresh ? "#9a7046" : "#8f9095"), 3); line(F(0.97, z0), F(0.97, z1), col(fresh ? "#9a7046" : "#8f9095"), 3);
           if (fresh) for (const u of [0.28, 0.5, 0.72]) line(F(u, z0 + 0.06), F(u, z1 - 0.1), "rgba(140,140,140,0.8)", 0.9);
-          if (m === "brick") {
+          if (m === "brick" || m === "blackbrick") {
             // 벽돌조: 앞에 비계
             for (const u of [0, 0.5, 1]) line(F(u, z0), F(u, z1 + 0.05), "rgba(201,162,39,0.9)", 0.9);
             for (const k of [0.33, 0.66, 1]) line(F(0, z0 + H * k), F(1, z0 + H * k), "rgba(201,162,39,0.9)", 0.9);
           }
         }
         // 벽돌·목조는 외벽이 아래에서 위로 차오름(쌓기·판재 붙이기)
-        if ((m === "brick" || m === "timber") && p > 0.3 && cell.orig) {
+        if (m !== "concrete" && m !== "steel" && p > 0.3 && cell.orig) {
           const zr = z0 + H * Math.min(1, (p - 0.3) / 0.7);
           c.save(); c.beginPath(); quad(0, 1, z0, zr).forEach((pt, i) => (i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1]))); c.closePath(); c.clip();
           facade({ ...cell, floors: cell.orig, prog: null }, f, side, cell.orig[f]);
@@ -5864,20 +5940,24 @@
         const M = {
           brick: { wall: dark ? "#9c4a33" : "#b5583d", edge: "#5b2c20", joint: "rgba(238,226,212,0.55)", rows: 10, cols: 0 },
           timber: { wall: dark ? "#a07448" : "#c0925f", edge: "#5a3f28", joint: "rgba(92,62,36,0.55)", rows: 0, cols: 10 },
-          steel: { wall: dark ? "#707780" : "#8e959c", edge: "#2b2e33", joint: "rgba(40,44,52,0.5)", rows: 0, cols: 16 }
+          steel: { wall: dark ? "#707780" : "#8e959c", edge: "#2b2e33", joint: "rgba(40,44,52,0.5)", rows: 0, cols: 16 },
+          white: { wall: dark ? "#e4e0d6" : "#fbfaf6", edge: "#8a8478", joint: "rgba(0,0,0,0)", rows: 0, cols: 0, frame: "#2f6fb3", sill: "#2f6fb3", two: true },
+          pastel: { wall: dark ? "#e7a9b7" : "#f4c3cf", edge: "#9a6f7a", joint: "rgba(0,0,0,0)", rows: 0, cols: 0, frame: "#5f9a90", sill: "#f3dc8f" },
+          blackbrick: { wall: dark ? "#2f2d30" : "#3d3b3e", edge: "#111214", joint: "rgba(210,200,190,0.32)", rows: 10, cols: 0, frame: "#c28a55", sill: "#8a8a8a", two: true }
         }[mat];
         poly(quad(0, 1, z0, z1), col(M.wall), M.edge, 0.8);
         for (let i = 1; i < M.rows; i++) line(F(0, z0 + (z1 - z0) * i / M.rows), F(1, z0 + (z1 - z0) * i / M.rows), M.joint, 0.6);
         for (let i = 1; i < M.cols; i++) line(F(i / M.cols, z0), F(i / M.cols, z1), M.joint, 0.6);
         if (kind === "glass") {
           // 조적조는 세로창 두 개, 목조는 넓은 창 하나(나무 창틀)
-          const wins = mat === "brick" ? [[0.14, 0.44], [0.56, 0.86]] : [[0.12, 0.88]];
+          const wins = mat === "brick" || M.two ? [[0.14, 0.44], [0.56, 0.86]] : [[0.12, 0.88]];
+          const wf = M.frame || (mat === "timber" ? "#5a3f28" : "#3a3f46"), thick = mat === "timber" || M.frame;
           const wz0 = z0 + (z1 - z0) * 0.28, wz1 = z1 - (z1 - z0) * 0.16;
           wins.forEach(([u0, u1]) => {
-            poly(quad(u0 - 0.03, u1 + 0.03, wz0 - 0.04, wz0), col(mat === "brick" ? "#ddd6ca" : "#6b4b30"));
-            poly(quad(u0, u1, wz0, wz1), winGlass(dark ? "#7f98ad" : "#9db6c9"), mat === "timber" ? "#5a3f28" : "#3a3f46", mat === "timber" ? 2.2 : 1.2);
+            poly(quad(u0 - 0.03, u1 + 0.03, wz0 - 0.04, wz0), col(M.sill || (mat === "brick" ? "#ddd6ca" : "#6b4b30")));
+            poly(quad(u0, u1, wz0, wz1), winGlass(dark ? "#7f98ad" : "#9db6c9"), wf, thick ? 2.2 : 1.2);
             poly(quad(u0 + 0.02, (u0 + u1) / 2, (wz0 + wz1) / 2, wz1 - 0.02), `rgba(255,255,255,${0.18 * (1 - dusk)})`);
-            line(F((u0 + u1) / 2, wz0), F((u0 + u1) / 2, wz1), mat === "timber" ? "#5a3f28" : "#3a3f46", mat === "timber" ? 1.6 : 0.9);
+            line(F((u0 + u1) / 2, wz0), F((u0 + u1) / 2, wz1), wf, thick ? 1.6 : 0.9);
           });
         } else {
           poly(quad(0.44, 0.56, z0 + 0.12, z1 - 0.1), hexMix("#3c4148", "#ffcf86", dusk * 0.8));
@@ -6123,10 +6203,10 @@
     c.font = `600 14px ${FONT_SANS}`; c.textAlign = "center"; c.fillText("N", np[0], np[1]);
     c.textAlign = "left"; c.font = `600 15px ${FONT_SANS}`;
     c.fillText(scene.title, 28, H - 44);
-    c.font = `12px ${FONT_MONO}`; c.fillText(`1KAN ARCHITECT · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
+    c.font = `12px ${FONT_MONO}`; c.fillText(`1KAN ARCHITECT · 완성 그림 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
     if (build) {
       // 공정표: 단계 이름 + 진행 막대
-      const stage = build.t < 1 ? "착공 · 터파기" : build.framed < build.total ? `${build.style.frame} · ${build.topFloor}F` : build.done < build.total ? build.style.finish : "준공";
+      const stage = build.t < 1 ? "공사 시작 · 땅 파기" : build.framed < build.total ? `${build.style.frame} · ${build.topFloor}F` : build.done < build.total ? build.style.finish : "준공";
       const pct = Math.round(100 * (build.framed + build.done) / (2 * Math.max(1, build.total)));
       c.fillStyle = "rgba(251,250,247,0.92)"; c.fillRect(24, 22, 250, 58);
       c.strokeStyle = "#16181c"; c.lineWidth = 1.5; c.strokeRect(24, 22, 250, 58);
@@ -6149,12 +6229,112 @@
   const todayLabel = () => { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   function drawRenderAt(scene, t) {
-    if (renderVideoMode === "build" && t < BUILD_END) drawRenderFrame(scene, t, 0, t);
+    if (renderEngine === "3d" && kan3d) draw3DAt(scene, t, false);
+    else if (renderVideoMode === "build" && t < BUILD_END) drawRenderFrame(scene, t, 0, t);
     else { const u = renderVideoMode === "build" ? t - BUILD_END : t; drawRenderFrame(scene, u, duskAt(u)); }
+    if (renderEngine === "3d" && !kan3d) drawLoading3D();
     if (renderVideoMode === "build" && t >= 7.2 && t < BUILD_END + 0.6) drawCompletionStamp(t - 7.2);
     const dur = videoSec();
     if (t > dur - 1.8) drawEndCard(scene, clamp01((t - (dur - 1.8)) / 0.5));
   }
+
+
+  // ===== 결과물 3D: 블렌더로 만든 로우폴리 부품을 three.js로 그려 같은 캔버스에 붙임 =====
+  // 화면에서 놀 때는 지금 그림 그대로, 저장할 PNG·영상만 '3D 모형'을 고를 수 있음. 처음 고를 때 불러옴
+  let renderEngine = storageGet("arch_render_engine", "2d") === "3d" ? "3d" : "2d";
+  let kan3d = null, kan3dLoading = null;
+  function loadKan3D() {
+    if (kan3d) return Promise.resolve(kan3d);
+    if (!kan3dLoading) {
+      kan3dLoading = import("./kan3d.js")
+        .then((m) => m.init({ url: "models/1kan_parts_v3.gltf.json" }))
+        .then((api) => { kan3d = api; return api; })
+        .catch(() => {
+          kan3dLoading = null; renderEngine = "2d"; applyEngine();
+          showToast("3D 모형을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.");
+          return null;
+        });
+    }
+    return kan3dLoading;
+  }
+  function applyEngine() {
+    document.querySelectorAll(".engine-btn").forEach((b) => b.classList.toggle("active", b.dataset.engine === renderEngine));
+    if (renderEngine === "3d") loadKan3D();
+  }
+  document.querySelectorAll(".engine-btn").forEach((btn) => btn.addEventListener("click", () => {
+    if (renderRecording) return;
+    renderEngine = btn.dataset.engine === "3d" ? "3d" : "2d";
+    storageSet("arch_render_engine", renderEngine);
+    applyEngine();
+  }));
+  function drawLoading3D() {
+    const c = rctx;
+    c.save(); c.fillStyle = "rgba(22,24,28,0.72)"; c.fillRect(RENDER_W / 2 - 170, 24, 340, 40);
+    c.fillStyle = "#fff"; c.font = `600 15px ${FONT_SANS}`; c.textAlign = "center"; c.fillText("3D 모형 불러오는 중…", RENDER_W / 2, 50); c.restore();
+  }
+  // 공정 순서(2D와 3D가 같은 순서·시각으로 지음)
+  function ensureRenderPieces(scene) {
+    const BS = BUILD_STYLE[scene.material] || BUILD_STYLE.concrete;
+    if (scene._pieces && scene._piecesMat === scene.material) return scene._pieces;
+    const ps = [];
+    scene.list.forEach((cell) => cell.floors.forEach((z, f) => { if (isBuilt(z)) ps.push({ cell, f }); }));
+    ps.sort((a, b) => a.f - b.f || (a.cell.c + a.cell.r) - (b.cell.c + b.cell.r) || a.cell.c - b.cell.c);
+    ps.forEach((p, i) => { p.frameAt = 1 + (BS.f1 - 1) * i / ps.length; p.doneAt = Math.min(7.2, p.frameAt + BS.lag); });
+    scene._pieces = ps; scene._piecesMat = scene.material;
+    return ps;
+  }
+  function draw3DAt(scene, t, still) {
+    const W = RENDER_W, H = RENDER_H, c = rctx;
+    const isBuild = !still && renderVideoMode === "build" && t < BUILD_END;
+    const u = still ? 2.4 : renderVideoMode === "build" ? t - BUILD_END : t;
+    const dusk = isBuild || still ? 0 : duskAt(u);
+    // 하늘(2D와 같은 색) → 3D 장면 → 글자
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, hexMix("#dfe8ef", "#2a3352", dusk));
+    g.addColorStop(0.55, hexMix("#f4f1ea", "#e7a77a", dusk * 0.8));
+    g.addColorStop(1, hexMix("#efebe2", "#3b3a4a", dusk));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const BS = BUILD_STYLE[scene.material] || BUILD_STYLE.concrete;
+    const pieces = ensureRenderPieces(scene);
+    kan3d.draw(c, scene, { build: isBuild ? t : null, use: Math.max(0, u), dusk, crane: BS.crane, pieces });
+    // 흩날리는 꽃잎 · 낙엽 · 눈송이(2D와 같은 방식)
+    const SEA = SEASONS[scene.season] || SEASONS.summer, tt = isBuild ? t : u;
+    if (SEA.fall) {
+      const F2 = SEA.fall;
+      for (let i = 0; i < F2.n; i++) {
+        const s1 = ((i * 9301 + 49297) % 233280) / 233280, s2 = ((i * 4271 + 1033) % 997) / 997;
+        const y = ((s2 * H + tt * F2.speed * (0.7 + s1 * 0.6)) % (H + 20)) - 10;
+        const x = (s1 * W + Math.sin(tt * 1.6 + i) * 22 + tt * 8) % W;
+        c.fillStyle = F2.color[i % F2.color.length]; c.globalAlpha = 0.85;
+        c.beginPath(); c.ellipse(x, y, F2.size, F2.size * (scene.season === "winter" ? 1 : 0.55), tt * 2 + i, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    // 방위: 카메라는 동·남쪽 위에서 봄 → 북쪽 방향을 화면 각도로
+    const V = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }[scene.north] || [0, -1];
+    const sx = (V[0] - V[1]) / Math.SQRT2, sy = (V[0] + V[1]) / Math.SQRT2 * 0.62;
+    const a = Math.atan2(sy, sx), cx = W - 56, cy = 58;
+    c.save(); c.translate(cx, cy); c.rotate(a + Math.PI / 2);
+    c.fillStyle = dusk > 0.5 ? "#f1efe9" : "#16181c";
+    c.beginPath(); c.moveTo(0, -22); c.lineTo(8, 8); c.lineTo(0, 3); c.lineTo(-8, 8); c.closePath(); c.fill(); c.restore();
+    c.fillStyle = dusk > 0.5 ? "#f1efe9" : "#16181c"; c.textAlign = "center"; c.font = `600 14px ${FONT_SANS}`;
+    c.fillText("N", cx - Math.cos(a) * 34, cy - Math.sin(a) * 34 + 5);
+    c.textAlign = "left"; c.font = `600 15px ${FONT_SANS}`; c.fillText(scene.title, 28, H - 44);
+    c.font = `12px ${FONT_MONO}`; c.fillText(`1KAN ARCHITECT · 3D 모형 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
+    if (isBuild) {
+      const total = pieces.length, framed = pieces.filter((p) => t >= p.frameAt), done = pieces.filter((p) => t >= p.doneAt).length;
+      const top = framed.length ? framed[framed.length - 1].f + 1 : 0;
+      const stage = t < 1 ? "공사 시작 · 땅 파기" : framed.length < total ? `${BS.frame} · ${top}F` : done < total ? BS.finish : "준공";
+      const pct = Math.round(100 * (framed.length + done) / (2 * Math.max(1, total)));
+      c.fillStyle = "rgba(251,250,247,0.92)"; c.fillRect(24, 22, 250, 58);
+      c.strokeStyle = "#16181c"; c.lineWidth = 1.5; c.strokeRect(24, 22, 250, 58);
+      c.fillStyle = "#16181c"; c.font = `600 16px ${FONT_SANS}`; c.fillText(stage, 38, 48);
+      c.font = `12px ${FONT_MONO}`; c.textAlign = "right"; c.fillText(`${pct}%`, 262, 48); c.textAlign = "left";
+      c.fillStyle = "#e3dfd4"; c.fillRect(38, 60, 222, 8);
+      c.fillStyle = pct >= 100 ? "#cf3a2c" : "#16181c"; c.fillRect(38, 60, 222 * pct / 100, 8);
+    }
+  }
+  const need3D = () => { if (renderEngine === "3d" && !kan3d) { showToast("3D 모형을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요."); loadKan3D(); return true; } return false; };
 
   // 준공 순간: 도장이 '쿵' 찍히고 종이 꽃가루가 흩날림(0.8초 + 이용 장면 초반까지 잔상)
   function drawCompletionStamp(k) {
@@ -6314,11 +6494,7 @@
     renderClock = 0;
     renderAnimId = requestAnimationFrame(renderLoop);
     if (!out) { recordRenderVideo(true); return; } // 미지원이면 실시간 녹화로
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(out.blob);
-    a.download = `${safeFileName(renderScene ? renderScene.title : "투시도")} 영상.${out.ext}`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    saveFile(out.blob, `${safeFileName(renderScene ? renderScene.title : "투시도")}${renderEngine === "3d" ? " 3D" : ""} 영상.${out.ext}`);
     status.textContent = out.ext === "mp4" ? `${Math.round(videoSec())}초 MP4로 저장했습니다.` : `${Math.round(videoSec())}초 WEBM으로 저장했습니다. 블로그에 올리려면 MP4 변환이 필요할 수 있습니다.`;
   }
 
@@ -6330,7 +6506,9 @@
     renderAnimId = requestAnimationFrame(renderLoop);
   }
 
-  function openRenderModal() {
+  function openRenderModal(fromInspect) {
+    if (fromInspect !== true) document.getElementById("inspectBanner").hidden = true;
+    applyEngine(); updateSkinButtons();
     const st = STAGES[currentStageIdx];
     if (!gridState.flat().some((cell) => getCellHeight(cell) > 0)) { showToast("도면에 건물이 없습니다."); return; }
     renderScene = buildRenderScene(st, gridState);
@@ -6353,9 +6531,10 @@
     const cv = document.createElement("canvas");
     cv.width = RENDER_W; cv.height = RENDER_H;
     // 정지 이미지는 낮 장면으로(다음 프레임에 애니메이션이 다시 덮어씀)
-    drawRenderFrame(renderScene, 2.4, 0);
+    if (need3D()) return;
+    if (renderEngine === "3d") draw3DAt(renderScene, 2.4, true); else drawRenderFrame(renderScene, 2.4, 0);
     cv.getContext("2d").drawImage(renderCanvas, 0, 0);
-    downloadCanvas(cv, `${renderScene.title} 투시도`);
+    downloadCanvas(cv, `${renderScene.title} ${renderEngine === "3d" ? "3D 모형" : "투시도"}`);
   }
 
   // WEBM 헤더의 Segment Info(0x1549A966)에 Duration(0x4489, ms·float64)을 끼워 넣음. 실패하면 원본 그대로
@@ -6378,8 +6557,9 @@
 
   function recordRenderVideo(realtimeOnly) {
     if (!renderScene || renderRecording) return;
-    // 안드로이드(삼성 인터넷·크롬)는 프레임 단위로 만들어 길이를 보장
-    if (realtimeOnly !== true && /Android/i.test(navigator.userAgent) && window.VideoEncoder && window.VideoFrame) { recordRenderVideoFrames(); return; }
+    if (need3D()) return;
+    // 안드로이드(삼성 인터넷·크롬)와 3D 모형은 프레임 단위로 만들어 길이·부드러움을 보장
+    if (realtimeOnly !== true && (renderEngine === "3d" || /Android/i.test(navigator.userAgent)) && window.VideoEncoder && window.VideoFrame) { recordRenderVideoFrames(); return; }
     const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
     const mime = window.MediaRecorder && renderCanvas.captureStream ? types.find((m) => MediaRecorder.isTypeSupported(m)) : null;
     if (!mime) { showToast("이 브라우저는 영상 녹화를 지원하지 않습니다. 크롬·사파리 최신 버전에서 시도해 주세요."); return; }
@@ -6394,11 +6574,7 @@
       const rawBlob = new Blob(chunks, { type: mime.split(";")[0] });
       // 안드로이드 크롬·삼성 인터넷의 WEBM은 길이 정보가 비어 있어 갤러리에서 길이가 0초·엉뚱하게 보임 → 직접 기록
       (mime.includes("webm") ? withWebmDuration(rawBlob, (performance.now() - started)) : Promise.resolve(rawBlob)).then((blob) => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${safeFileName(renderScene ? renderScene.title : "투시도")} 영상.${mime.includes("mp4") ? "mp4" : "webm"}`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      saveFile(blob, `${safeFileName(renderScene ? renderScene.title : "투시도")}${renderEngine === "3d" ? " 3D" : ""} 영상.${mime.includes("mp4") ? "mp4" : "webm"}`);
       status.textContent = mime.includes("mp4") ? "MP4로 저장했습니다." : "WEBM으로 저장했습니다. 블로그에 올리려면 MP4 변환이 필요할 수 있습니다.";
       });
     };
@@ -6416,13 +6592,25 @@
     tick();
   }
 
+  function updateSkinButtons() {
+    const have = freeStarsTotal();
+    document.querySelectorAll(".mat-btn[data-name]").forEach((b) => {
+      const need = SKIN_NEED[b.dataset.mat] || 0, locked = need > have;
+      b.classList.toggle("locked", locked);
+      b.textContent = locked ? `🔒 ${b.dataset.name} ★${need}` : b.dataset.name;
+      b.title = locked ? `준공 검사로 별 ${need}개를 모으면 열립니다.` : b.dataset.name;
+    });
+    const el = document.getElementById("skinStars"); if (el) el.textContent = `모은 별 ★${have}`;
+  }
   function setRenderLook(mat, roof) {
     if (renderRecording) return;
+    if (mat && skinLocked(mat)) { showToast(`준공 검사로 별 ${SKIN_NEED[mat]}개를 모으면 '${MATERIAL_NAMES[mat]}' 외장이 열립니다. 지금 ★${freeStarsTotal()}개`); return; }
     if (MATERIAL_NAMES[mat]) { renderMaterial = mat; storageSet("arch_mock_render_material", mat); }
     if (ROOF_NAMES[roof]) { renderRoof = roof; storageSet("arch_mock_render_roof", roof); }
     if (renderScene) { renderScene.material = renderMaterial; renderScene.roof = renderRoof; }
     document.querySelectorAll(".mat-btn").forEach((b) => b.classList.toggle("active", b.dataset.mat === renderMaterial));
     document.querySelectorAll(".roof-btn").forEach((b) => b.classList.toggle("active", b.dataset.roof === renderRoof));
+    updateSkinButtons();
   }
   document.querySelectorAll(".mat-btn").forEach((btn) => btn.addEventListener("click", () => setRenderLook(btn.dataset.mat)));
   document.querySelectorAll(".roof-btn").forEach((btn) => btn.addEventListener("click", () => setRenderLook(null, btn.dataset.roof)));
@@ -6440,7 +6628,7 @@
   document.getElementById("viewRightBtn").addEventListener("click", () => { if (renderRecording) return; renderView.turn = (renderView.turn + 1) % 4; applyRenderView(); });
   document.getElementById("viewHeightBtn").addEventListener("click", () => { if (renderRecording) return; renderView.low = !renderView.low; applyRenderView(); });
 
-  const VMODE_TEXT = { dusk: "낮에서 저녁으로 바뀌며 사람들이 로비로 드나드는 10초 장면입니다.", build: "터파기 → 골조 → 외장 → 준공 뒤, 사람들이 이용하며 낮에서 저녁으로 바뀌는 18초 장면입니다." };
+  const VMODE_TEXT = { dusk: "낮에서 저녁으로 바뀌며 사람들이 입구로 드나드는 10초 장면입니다.", build: "땅 파기 → 뼈대 → 겉면 → 준공 뒤, 사람들이 들어와 이용하며 낮에서 저녁으로 바뀌는 18초 장면입니다." };
   const applyVideoMode = () => {
     if (!VMODE_TEXT[renderVideoMode]) renderVideoMode = "dusk";
     document.querySelectorAll(".vmode-btn").forEach((b) => b.classList.toggle("active", b.dataset.vmode === renderVideoMode));
@@ -6448,6 +6636,7 @@
     document.getElementById("renderVideoBtn").textContent = videoLabel();
     renderClock = 0; // 미리보기를 처음부터
   };
+  function setRenderVideoMode(m) { renderVideoMode = m; applyVideoMode(); }
   document.querySelectorAll(".vmode-btn").forEach((btn) => btn.addEventListener("click", () => {
     if (renderRecording) return;
     renderVideoMode = btn.dataset.vmode;
@@ -7129,14 +7318,14 @@
 
   document.getElementById("toggleFlowOverlayBtn").addEventListener("click", (e) => {
     showFlowOverlay = !showFlowOverlay;
-    e.currentTarget.textContent = showFlowOverlay ? "동선선 ON" : "동선선 OFF";
+    e.currentTarget.textContent = showFlowOverlay ? "다니는 길 표시 ON" : "다니는 길 표시 OFF";
     e.currentTarget.classList.toggle("active-toggle", showFlowOverlay);
     renderFlowOverlay();
   });
 
   document.getElementById("toggle3DFlowBtn").addEventListener("click", (e) => {
     show3DFlow = !show3DFlow;
-    e.currentTarget.textContent = show3DFlow ? "3D 동선 ON" : "3D 동선 OFF";
+    e.currentTarget.textContent = show3DFlow ? "다니는 길 ON" : "다니는 길 OFF";
     e.currentTarget.classList.toggle("active-toggle", show3DFlow);
     draw3DMass();
   });
@@ -7461,7 +7650,7 @@
         return `<button type="button" class="tray-chip${n >= o.required ? " ok" : n > 0 ? " part" : ""}${o.id === selectedProgram && selectedHeight ? " cur" : ""}" data-program="${escapeHtml(o.id)}"><i style="background:${dot[o.zone]}"></i>${escapeHtml(o.name)}<em>${n}/${o.required}</em></button>`;
       }).join("") + `<button type="button" class="tray-chip${selectedZone === "garden" && !selectedProgram ? " cur" : ""}" data-zone="garden"><i style="background:${dot.garden}"></i>정원</button>`;
     } else {
-      document.getElementById("trayHeadText").textContent = trackMode === "major" ? `${floor}F 계획 없음 · 조닝 선택` : `${floor}F 조닝 선택 · 칸을 탭하면 배치`;
+      document.getElementById("trayHeadText").textContent = trackMode === "major" ? `${floor}F 계획 없음 · 조닝 선택` : `${floor}층 공간 고르기 · 칸을 탭하면 칠해져요`;
       box.innerHTML = ["entry", "main", "sub", "garden"].map((z) => [z, ZONE_SHORT[z]])
         .map(([z, n]) => `<button type="button" class="tray-chip${selectedZone === z && !selectedProgram && selectedHeight ? " cur" : ""}" data-zone="${z}"><i style="background:${dot[z]}"></i>${n}</button>`).join("");
     }
@@ -7587,6 +7776,119 @@
   document.getElementById("openRender3DBtn").addEventListener("click", (e) => { e.stopImmediatePropagation(); openRenderModal(); }, true);
 
 
+
+  // ===== 자유 설계 준공 검사 =====
+  // 쉬운 기준 세 가지(도로→입구, 계단 이어짐, 모든 방이 복도로 이어짐)를 통과하면 공사·입주 장면으로.
+  // 별 = 기본 1 + 마당 4칸 이상 + 옥상정원. 같은 설계는 가장 좋은 별만 모아 외장을 엶
+  function freeInspect() {
+    const g = gridState, N = GRID_SIZE, dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const inside = (y, x) => y >= 0 && y < N && x >= 0 && x < N;
+    let top = -1, cells = 0, yard = 0, roofGarden = 0;
+    g.forEach((row) => row.forEach((c) => {
+      c.floors.forEach((z, f) => { if (isBuilt(z)) { top = Math.max(top, f); if (f === 0) cells++; } if (z === "garden" && f >= 1) roofGarden++; });
+      if (c.garden && !isBuilt(c.floors[0])) yard++;
+    }));
+    const items = [];
+    const add = (ok, title, hint) => items.push({ ok, title, hint });
+    add(cells > 0, "건물이 있어요", cells ? `1층 ${cells}칸` : "1층에 칸을 칠해 건물을 세워 주세요.");
+    // 1) 도로 → 입구: 도로에 닿은 빈 땅(마당 포함)을 따라 걸어 입구(1층 '입구' 칸)에 닿는지
+    const roads = new Set(FREE_STAGE.frontageDirs || ["S"]);
+    const onRoad = (y, x) => (roads.has("N") && y === 0) || (roads.has("S") && y === N - 1) || (roads.has("W") && x === 0) || (roads.has("E") && x === N - 1);
+    const walk = new Set(), q = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (onRoad(y, x) && !isBuilt(g[y][x].floors[0])) { walk.add(y * N + x); q.push([y, x]); }
+    while (q.length) {
+      const [y, x] = q.shift();
+      dirs.forEach(([dy, dx]) => { const ny = y + dy, nx = x + dx, k = ny * N + nx; if (inside(ny, nx) && !walk.has(k) && !isBuilt(g[ny][nx].floors[0])) { walk.add(k); q.push([ny, nx]); } });
+    }
+    let door = false, lobby = false;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!isLobbyCell(g[y][x])) continue;
+      lobby = true;
+      if (onRoad(y, x) || dirs.some(([dy, dx]) => inside(y + dy, x + dx) && walk.has((y + dy) * N + x + dx))) door = true;
+    }
+    add(door, "도로에서 입구로 들어올 수 있어요",
+      door ? "도로 → 입구 길이 열려 있어요." : lobby ? "입구 칸이 도로 쪽 빈 땅이나 마당에 닿게 옮겨 주세요." : `1층에 '${ZONE_SHORT.entry}'(1번) 칸을 도로 쪽에 칠해 주세요.`);
+    // 2) 계단: 2층 이상이면 층마다 바로 아래층 계단과 같은 자리에 계단이 있어야 함
+    let stairOk = true, stairMiss = 0;
+    for (let f = 1; f <= top; f++) {
+      if (!g.some((row) => row.some((c) => c.floors[f] === "sub" && c.floors[f - 1] === "sub"))) { stairOk = false; stairMiss = f + 1; break; }
+    }
+    add(stairOk, "층과 층이 계단으로 이어져요",
+      top < 1 ? "1층 건물이라 계단이 없어도 돼요." : stairOk ? `1층부터 ${top + 1}층까지 계단이 이어져요.` : `${stairMiss}층 계단이 아래층 계단 바로 위에 있게 '${ZONE_SHORT.sub}'(3번)을 쌓아 주세요.`);
+    // 3) 모든 방이 복도·계단과 이어짐
+    const acc = cells ? analyzeAccess(FREE_STAGE, g) : { floors: [] };
+    const bad = acc.floors.filter((fl) => !fl.hasRoot || fl.okCount < fl.total);
+    add(cells > 0 && !bad.length, "모든 방에 걸어서 갈 수 있어요",
+      !cells ? "건물을 세우면 확인해요." : !bad.length ? "막힌 방이 없어요." : bad.map((fl) => `${fl.floor}층 ${fl.hasRoot ? (fl.missing.slice(0, 2).join("·") || "방") + "이(가) 복도와 떨어져 있어요" : "에 입구나 계단이 없어요"}`).join(" / "));
+    const pass = items.every((i) => i.ok);
+    const bonus = [
+      { ok: yard >= 4, title: "마당이 넉넉해요 (+★)", hint: yard >= 4 ? `마당 ${yard}칸` : `마당 ${yard}칸 · 4칸 이상이면 별 하나 더` },
+      { ok: roofGarden >= 1, title: "옥상정원이 있어요 (+★)", hint: roofGarden ? `옥상정원 ${roofGarden}칸` : "윗층에 정원(4번)을 칠하면 별 하나 더" }
+    ];
+    const stars = pass ? 1 + bonus.filter((b) => b.ok).length : 0;
+    return { pass, items, bonus, stars };
+  }
+  function designKey() {
+    const raw = JSON.stringify([FREE_STAGE.frontageDirs, gridState.map((row) => row.map((c) => [c.floors, !!c.garden]))]);
+    let h = 0; for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) | 0;
+    return "d" + (h >>> 0).toString(36);
+  }
+  let lastInspect = null;
+  function showInspect(res, unlocked) {
+    document.getElementById("inspectTitle").textContent = res.pass ? "준공 검사 합격!" : "아직 준공할 수 없어요";
+    document.getElementById("inspectStars").textContent = res.pass ? "★".repeat(res.stars) + "☆".repeat(3 - res.stars) : "";
+    const ul = document.getElementById("inspectList"); ul.innerHTML = "";
+    const row = (cls, mark, it) => {
+      const li = document.createElement("li");
+      const m = document.createElement("span"); m.className = cls; m.textContent = mark;
+      const b = document.createElement("b"); b.textContent = it.title;
+      const sm = document.createElement("small"); sm.textContent = it.hint;
+      li.append(m, b, sm); ul.appendChild(li);
+    };
+    res.items.forEach((it) => row(it.ok ? "ok" : "no", it.ok ? "✓" : "✗", it));
+    res.bonus.forEach((it) => row(it.ok ? "bonus" : "", it.ok ? "★" : "·", it));
+    const un = document.getElementById("inspectUnlock");
+    un.hidden = !unlocked.length;
+    un.textContent = unlocked.length ? `새 외장이 열렸어요: ${unlocked.map((m) => MATERIAL_NAMES[m]).join(", ")}` : "";
+    document.getElementById("inspectTotal").textContent = `모은 별 ★${freeStarsTotal()} · 하얀 지중해 ★3 · 파스텔 ★6 · 검은 벽돌 ★10`;
+    document.getElementById("inspectShowBtn").hidden = !res.pass;
+    document.getElementById("inspectModal").classList.add("open");
+  }
+  function runFreeInspect() {
+    const res = freeInspect();
+    let unlocked = [];
+    if (res.pass) {
+      const before = freeStarsTotal();
+      const m = storageGet(FREE_STARS_KEY, {}) || {};
+      const k = designKey();
+      if ((m[k] || 0) < res.stars) { m[k] = res.stars; storageSet(FREE_STARS_KEY, m); }
+      const after = freeStarsTotal();
+      unlocked = Object.keys(SKIN_NEED).filter((s) => SKIN_NEED[s] > before && SKIN_NEED[s] <= after);
+      lastInspect = { res, unlocked };
+      // 합격: 바로 공사 → 준공 → 입주 장면부터
+      document.getElementById("inspectBannerText").textContent = `준공 검사 합격 ${"★".repeat(res.stars)}${unlocked.length ? ` · 새 외장: ${unlocked.map((s) => MATERIAL_NAMES[s]).join(", ")}` : ""}`;
+      document.getElementById("inspectBanner").hidden = false;
+      setRenderVideoMode("build");
+      openRenderModal(true);
+      renderClock = 0;
+      if (unlocked.length) showToast(`새 외장이 열렸어요: ${unlocked.map((s) => MATERIAL_NAMES[s]).join(", ")}`);
+    } else {
+      lastInspect = { res, unlocked };
+      showInspect(res, unlocked);
+    }
+  }
+  ["pcSubmitBtn", "mobileSubmitBtn"].forEach((id) => {
+    const b = document.getElementById(id); if (!b) return;
+    b.textContent = "준공 검사";
+    b.addEventListener("click", (e) => { e.stopImmediatePropagation(); e.preventDefault(); runFreeInspect(); }, true);
+  });
+  document.getElementById("inspectBannerBtn").addEventListener("click", () => { if (lastInspect) showInspect(lastInspect.res, lastInspect.unlocked); });
+  document.getElementById("inspectCloseBtn").addEventListener("click", () => document.getElementById("inspectModal").classList.remove("open"));
+  document.getElementById("inspectShowBtn").addEventListener("click", () => {
+    document.getElementById("inspectModal").classList.remove("open");
+    if (!document.getElementById("renderModal")?.classList.contains("open")) { setRenderVideoMode("build"); openRenderModal(true); renderClock = 0; }
+  });
+
   // ===== 내 건물 모음(최근 24개, 이 브라우저에 저장) =====
   const GALLERY_KEY = "arch_free_gallery", GALLERY_MAX = 24;
   let gallery = storageGet(GALLERY_KEY, []);
@@ -7660,8 +7962,7 @@
   });
   document.getElementById("galleryPngBtn").addEventListener("click", () => {
     const g = gallery.find((x) => x.id === galleryOpenId); if (!g) return;
-    const a = document.createElement("a"); a.href = g.image || g.thumb; a.download = `${safeFileName(g.name)}.jpg`;
-    document.body.appendChild(a); a.click(); a.remove();
+    saveFile(dataUrlToBlob(g.image || g.thumb), `${safeFileName(g.name)}.jpg`);
   });
   document.getElementById("galleryDeleteBtn").addEventListener("click", () => {
     gallery = gallery.filter((x) => x.id !== galleryOpenId); saveGallery(); renderGalleryList();
