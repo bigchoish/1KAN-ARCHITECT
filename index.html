@@ -1540,6 +1540,63 @@
     .relation-diagram svg { width: 100%; max-width: 340px; display: block; margin: 0 auto; }
     .relation-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 10px; color: var(--ink-muted); font-family: var(--mono); }
     .relation-legend i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+
+    /* ===== 건축주 의뢰 · 별점 · 설계 코드 ===== */
+    .mission-card { border: 1.5px solid var(--ink); background: var(--surface); padding: 6px 8px; margin-bottom: 7px; }
+    .mc-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mc-title { flex: 1 1 140px; min-width: 0; text-align: left; background: transparent; border: 0; padding: 2px 0; min-height: 30px; font: inherit; font-weight: 800; display: flex; gap: 6px; align-items: baseline; cursor: pointer; color: var(--ink); box-shadow: none; }
+    .mc-title:hover { background: transparent; }
+    .mc-count { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .mc-count.done { color: var(--success); }
+    .mc-stars { color: #f59e0b; font-size: 13px; letter-spacing: 1px; white-space: nowrap; font-weight: 700; }
+    .mc-stars i, .mm-stage .st i, .mm-daily .st i { color: #d9d4c8; font-style: normal; }
+    .mc-top > button:not(.mc-title) { min-height: 30px; padding: 3px 9px; font-size: 12px; }
+    .mc-body { margin-top: 4px; font-size: 12.5px; }
+    .mission-card.folded .mc-body { display: none; }
+    .mc-say { margin: 0 0 3px; font-weight: 600; }
+    .mc-note { margin: 0 0 4px; color: var(--ink-muted); font-size: 12px; }
+    .mc-checks { list-style: none; margin: 0; padding: 0; }
+    .mc-checks li { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; border-top: 1px dashed var(--line); }
+    .mc-checks li em { margin-left: auto; font-style: normal; color: var(--ink-muted); font-size: 11.5px; white-space: nowrap; }
+    .mc-checks .mk { width: 14px; flex: none; text-align: center; color: var(--ink-muted); }
+    .mc-checks li.ok .mk { color: var(--success); font-weight: 700; }
+    .mc-checks li.bonus { color: var(--ink-muted); }
+    .mc-checks li.bonus.ok { color: var(--ink); }
+    .mc-checks li.bonus.ok .mk { color: #c98a12; }
+    body:not(.mission-mode) .mc-body, body:not(.mission-mode) .mc-count, body:not(.mission-mode) #mcArrow { display: none; }
+    .mission-card.folded #mcArrow { transform: rotate(-90deg); display: inline-block; }
+    body.mission-mode #roadSelect, body.mission-mode #projectName { display: none !important; }
+    .grid-cell.north-limit { box-shadow: inset 0 0 0 2px rgba(232, 177, 58, 0.6); }
+    .mission-modal-card { max-width: 480px; max-height: calc(100dvh - 24px); overflow: auto; }
+    .mm-lead { margin: 6px 0 8px; font-size: 12.5px; color: var(--ink-muted); }
+    .mm-daily { display: grid; grid-template-columns: 1fr auto; width: 100%; text-align: left; padding: 9px 11px; border: 1.5px solid var(--ink); background: #fff3d6; gap: 2px 8px; min-height: 0; color: var(--ink); }
+    .mm-daily .dk { font-weight: 800; }
+    .mm-daily .dt { grid-column: 1; font-size: 12px; color: var(--ink-muted); }
+    .mm-daily .st { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: #f59e0b; letter-spacing: 1px; }
+    .mm-sum { margin: 8px 0 6px; font-size: 12.5px; font-weight: 700; }
+    .mm-list { display: grid; gap: 6px; }
+    .mm-stage { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 8px 10px; min-height: 0; }
+    .mm-stage .no { font-weight: 800; font-size: 16px; text-align: center; }
+    .mm-stage .nm { font-weight: 700; }
+    .mm-stage small { display: block; font-size: 11.5px; color: var(--ink-muted); font-weight: 500; }
+    .mm-stage .st { color: #f59e0b; letter-spacing: 1px; white-space: nowrap; font-size: 13px; }
+    .mm-stage:disabled .st { color: var(--ink-muted); font-size: 11px; letter-spacing: 0; }
+    .mm-stage:disabled { opacity: 0.55; }
+    .mm-free { width: 100%; margin-top: 8px; }
+    .code-card { max-width: 520px; }
+    #codeText { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; }
+    .code-row, .inspect-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    .inspect-score { margin: 2px 0; font-weight: 800; }
+    .inspect-say { margin: 4px 0 6px; font-size: 13px; background: var(--surface-soft); padding: 7px 9px; }
+    /* 가로 화면이 기본: 휴대폰을 세로로 들면 돌려 달라고 안내 */
+    #rotateHint { display: none; }
+    @media (orientation: portrait) and (max-width: 760px) {
+      body.want-landscape #rotateHint { display: flex; position: fixed; inset: 0; z-index: 9999; background: rgba(22, 24, 28, 0.86); color: #fff; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+    }
+    #rotateHint .rh-icon { font-size: 46px; line-height: 1; }
+    #rotateHint p { margin: 0; font-size: 15px; line-height: 1.55; }
+    #rotateHint button { min-width: 190px; min-height: 44px; }
+    #rotateHint #rotateSkipBtn { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
@@ -1548,6 +1605,12 @@
   <div id="toast" class="toast"></div>
 
   <div id="menuBackdrop" class="menu-backdrop"></div>
+  <div id="rotateHint" role="dialog" aria-label="화면을 가로로 돌려 주세요">
+    <div class="rh-icon" aria-hidden="true">📱↻</div>
+    <p>한 칸 건축은 가로 화면이 기본이에요.<br>휴대폰을 가로로 돌리면 도면과 도구가 한눈에 보여요.</p>
+    <button type="button" id="rotateGoBtn" class="btn-submit">가로로 보기</button>
+    <button type="button" id="rotateSkipBtn">세로로 할게요</button>
+  </div>
   <header id="appHeader" class="app-header">
     <div class="header-left">
       <span class="brand-mark"><span class="brand-dot"></span>1KAN<span class="brand-thin">ARCHITECT</span><span class="brand-sub">한 칸 건축</span></span>
@@ -1564,6 +1627,7 @@
       <span class="pill hud"><span class="hud-k">직급</span><span id="rankLabel">인턴</span></span>
       <span class="pill hud" id="starTotal">★0</span>
       <button type="button" id="notesBtn">오답노트</button>
+      <button type="button" id="missionBtn">의뢰 목록</button>
       <button type="button" id="galleryBtn">내 건물 모음</button>
       <button type="button" id="leaderboardBtn">순위</button>
       <button type="button" id="helpBtn" aria-label="도움말">?</button>
@@ -1685,6 +1749,19 @@
     <section class="col-center">
       <div class="card">
         <button type="button" id="mobileStatus" class="mobile-status" aria-label="면적·동선·관계 현황"></button>
+        <div id="missionCard" class="mission-card">
+          <div class="mc-top">
+            <button type="button" id="mcToggle" class="mc-title"><span id="mcArrow">▾</span><b id="mcTitle">자유 설계</b><span id="mcCount" class="mc-count"></span></button>
+            <span id="mcStars" class="mc-stars"></span>
+            <button type="button" id="mcListBtn">의뢰 목록</button>
+            <button type="button" id="mcCodeBtn">설계 코드</button>
+          </div>
+          <div id="mcBody" class="mc-body">
+            <p id="mcSay" class="mc-say"></p>
+            <p id="mcNote" class="mc-note"></p>
+            <ul id="mcChecks" class="mc-checks"></ul>
+          </div>
+        </div>
         <div id="quickBriefCard" class="quick-brief-card collapsed">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
             <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:1px 5px; min-height:26px; font-weight:800;">
@@ -1899,12 +1976,47 @@
     <div class="modal-card inspect-card">
       <h3 id="inspectTitle" style="margin:0 0 4px;"></h3>
       <div id="inspectStars" class="inspect-stars"></div>
+      <p id="inspectScore" class="inspect-score"></p>
+      <p id="inspectSay" class="inspect-say" hidden></p>
       <ul id="inspectList" class="inspect-list"></ul>
       <div id="inspectUnlock" class="inspect-unlock" hidden></div>
       <p id="inspectTotal" style="margin:6px 0 10px; font-size:12px; color:var(--ink-muted);"></p>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <div class="inspect-actions">
+        <button type="button" id="inspectShareBtn" hidden>결과 복사</button>
+        <button type="button" id="inspectListBtn">의뢰 목록</button>
         <button type="button" id="inspectCloseBtn">도면 더 다듬기</button>
         <button type="button" id="inspectShowBtn" class="btn-submit">공사·입주 장면 보기</button>
+        <button type="button" id="inspectNextBtn" class="btn-submit" hidden>다음 의뢰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 건축주 의뢰 목록 -->
+  <div id="missionModal" class="modal-backdrop">
+    <div class="modal-card mission-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="margin:0;">건축주 의뢰</h3>
+        <button type="button" id="missionCloseBtn">닫기</button>
+      </div>
+      <p class="mm-lead">건축주의 조건을 지켜 짓고 준공 검사를 받으면 별을 받아요. 별을 모으면 새 외장이 열려요.</p>
+      <button type="button" id="dailyBtn" class="mm-daily"></button>
+      <p id="missionStarSum" class="mm-sum"></p>
+      <div id="missionList" class="mm-list"></div>
+      <button type="button" id="freePlayBtn" class="mm-free">자유 설계로 놀기</button>
+    </div>
+  </div>
+
+  <!-- 설계 코드 -->
+  <div id="codeModal" class="modal-backdrop">
+    <div class="modal-card code-card">
+      <h3 style="margin:0 0 4px;">설계 코드</h3>
+      <p class="mm-lead">설계를 글자 한 줄로 바꿔 친구에게 보내거나, 받은 코드를 붙여 넣어 불러올 수 있어요. 3D 시범에서 만든 코드도 그대로 읽어요.</p>
+      <textarea id="codeText" rows="5" spellcheck="false" aria-label="설계 코드"></textarea>
+      <div class="code-row">
+        <button type="button" id="codeSampleBtn">예시 설계</button>
+        <button type="button" id="codeCopyBtn">내 설계 복사</button>
+        <button type="button" id="codeCloseBtn">닫기</button>
+        <button type="button" id="codeLoadBtn" class="btn-submit">불러오기</button>
       </div>
     </div>
   </div>
@@ -2023,7 +2135,7 @@
   <script>
   const GRID_SIZE = 8;
   let trackMode = storageGet("arch_mock_track_mode", "major");
-  let orientationMode = storageGet("arch_mock_orientation", "auto");
+  let orientationMode = storageGet("arch_orientation_v2", "landscape"); // 가로 화면이 기본
   let blindTypologyMode = storageGet("arch_mock_blind_typology", true) !== false;
   let soundEnabled = storageGet("arch_mock_sound_enabled", true) !== false;
   let musicEnabled = storageGet("arch_mock_music_enabled", false) === true;
@@ -2095,7 +2207,8 @@
 
   function applyOrientationMode(mode) {
     orientationMode = mode || "auto";
-    storageSet("arch_mock_orientation", orientationMode);
+    storageSet("arch_orientation_v2", orientationMode);
+    document.body.classList.toggle("want-landscape", isPhoneDevice() && orientationMode === "landscape");
     document.body.classList.remove("force-landscape", "force-portrait");
     if (isPhoneDevice()) {
       // 휴대폰은 회전에 맞춰 자동 배치(가로: 도면·도구판 2단)
@@ -7816,7 +7929,9 @@
     add(stairOk, "층과 층이 계단으로 이어져요",
       top < 1 ? "1층 건물이라 계단이 없어도 돼요." : stairOk ? `1층부터 ${top + 1}층까지 계단이 이어져요.` : `${stairMiss}층 계단이 아래층 계단 바로 위에 있게 '${ZONE_SHORT.sub}'(3번)을 쌓아 주세요.`);
     // 3) 모든 방이 복도·계단과 이어짐
-    const acc = cells ? analyzeAccess(FREE_STAGE, g) : { floors: [] };
+    // 옥상정원은 지붕 위 마당이라 복도에 붙지 않아도 됨
+    const noRoof = g.map((row) => row.map((c) => ({ ...c, floors: c.floors.map((z) => (z === "garden" ? null : z)) })));
+    const acc = cells ? analyzeAccess(FREE_STAGE, noRoof) : { floors: [] };
     const bad = acc.floors.filter((fl) => !fl.hasRoot || fl.okCount < fl.total);
     add(cells > 0 && !bad.length, "모든 방에 걸어서 갈 수 있어요",
       !cells ? "건물을 세우면 확인해요." : !bad.length ? "막힌 방이 없어요." : bad.map((fl) => `${fl.floor}층 ${fl.hasRoot ? (fl.missing.slice(0, 2).join("·") || "방") + "이(가) 복도와 떨어져 있어요" : "에 입구나 계단이 없어요"}`).join(" / "));
@@ -7987,6 +8102,484 @@
   resizeCanvas();
   draw3DMass();
   drawSectionView();
+
+  // 가로 화면 안내: 버튼은 전체화면+가로 고정을 시도(안드로이드), 안 되면 휴대폰을 돌리도록 안내
+  document.getElementById("rotateGoBtn").addEventListener("click", () => lockPhoneOrientation("landscape"));
+  document.getElementById("rotateSkipBtn").addEventListener("click", () => { applyOrientationMode("portrait"); handleViewportChange(); });
+
+  // ===== 건축주 의뢰 · 별점 · 오늘의 대지 · 결과 공유 · 설계 코드 =====
+  // 블렌더 3D 시범에서 만든 게임 규칙을 2D 앱으로 옮김. 검사 규칙은 시범과 같은 칸 좌표(x 서→동, y 북→남)로 돌림
+  (() => {
+    const N = GRID_SIZE, MAXF = 3;
+    const DIRS = { E: [1, 0], N: [0, -1], W: [-1, 0], S: [0, 1] };
+    const DIR_KO = { S: "남", E: "동", W: "서", N: "북" };
+    const ROAD_SETS = [["S"], ["E"], ["W"], ["N"], ["S", "E"], ["S", "W"]];
+    const rowCells = (y) => Array.from({ length: N }, (_, x) => [x, y]);
+    const colCells = (x) => Array.from({ length: N }, (_, y) => [x, y]);
+    const has = (list, x, y) => (list || []).some(([a, b]) => a === x && b === y);
+    let grid = [], roads = ["S"];
+    const inside = (x, y) => x >= 0 && x < N && y >= 0 && y < N;
+    const isB = (z) => z === "entry" || z === "main" || z === "sub";
+    const bld = (x, y, f) => inside(x, y) && isB(grid[y][x][f]);
+    const height = (x, y) => { const c = grid[y][x]; let h = 0; for (let f = 0; f < MAXF; f++) if (isB(c[f])) h = f + 1; return h; };
+    const roofGarden = (x, y) => { const h = height(x, y); return h > 0 && h < MAXF && grid[y][x][h] === "garden"; };
+    // 2D 칸 { floors, garden } → 시범 칸 [1층, 2층, 3층] (1층 'garden' = 마당)
+    function snap() {
+      const ok = (z) => (isB(z) || z === "garden" ? z : null);
+      grid = gridState.map((row) => row.map((c) => {
+        const z = [0, 1, 2].map((f) => ok(c.floors[f]));
+        if (z[0] === "garden") z[0] = null;
+        if (c.garden && !z.some(isB)) return ["garden", null, null];
+        return z;
+      }));
+      roads = (STAGES[currentStageIdx].frontageDirs || ["S"]).slice();
+    }
+    const fl = (f) => { const out = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (isB(grid[y][x][f])) out.push([x, y]); return out; };
+    function comps(f) {
+      const seen = new Set(), res = [];
+      for (const [x, y] of fl(f)) {
+        if (seen.has(x + "," + y)) continue;
+        const q = [[x, y]], c = []; seen.add(x + "," + y);
+        while (q.length) { const [a, b] = q.pop(); c.push([a, b]);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + dx) + "," + (b + dy); if (bld(a + dx, b + dy, f) && !seen.has(k)) { seen.add(k); q.push([a + dx, b + dy]); } } }
+        res.push(c);
+      }
+      return res;
+    }
+    const topH = () => { let t = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) t = Math.max(t, height(x, y)); return t; };
+    const coreCols = () => { const t = topH(), out = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (t >= 2 && [...Array(t).keys()].every((f) => grid[y][x][f] === "sub")) out.push([x, y]); return out; };
+    function walkMax() {
+      let worst = 0;
+      for (let f = 0; f < MAXF; f++) {
+        const cells = fl(f); if (!cells.length) continue;
+        const d = {}, q = [];
+        cells.forEach(([x, y]) => { if (grid[y][x][f] === "sub") { d[x + "," + y] = 0; q.push([x, y]); } });
+        while (q.length) { const [a, b] = q.shift();
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + dx) + "," + (b + dy); if (bld(a + dx, b + dy, f) && d[k] === undefined) { d[k] = d[a + "," + b] + 1; q.push([a + dx, b + dy]); } } }
+        for (const [x, y] of cells) worst = Math.max(worst, d[x + "," + y] ?? 99);
+      }
+      return worst;
+    }
+    const MISSIONS = [
+      { id: 'bookcafe', title: '동네 북카페', client: '책방 주인', roads: ['S'], maxH: 2,
+        say: '남쪽 큰길에서 바로 들어오는 북카페면 좋겠어요. 마당에 앉을 자리도요.',
+        note: '큰길 쪽 한 줄은 지나다닐 길로 비워 둡니다. 정원은 둘 수 있어요.',
+        setback: rowCells(7), trees: [],
+        req: [['road'], ['foot', 14], ['area', 16], ['core'], ['link'], ['garden', 3]],
+        bonus: [['daylit'], ['garden', 6]] },
+      { id: 'workshop', title: '서쪽 길가 공방', client: '목공 작가', roads: ['W'], maxH: 2,
+        say: '땅에 있는 오래된 나무 두 그루는 꼭 살려 주세요. 작업실은 계단에서 가까우면 좋겠고요.',
+        note: '길 쪽 한 줄은 비워 두고, 나무가 있는 칸에는 지을 수 없어요.',
+        setback: colCells(0), trees: [[4, 1], [5, 5]],
+        req: [['road'], ['foot', 16], ['area', 20], ['core'], ['link'], ['garden', 4]],
+        bonus: [['court', 1], ['walk', 4]] },
+      { id: 'gallery', title: '중정이 있는 갤러리', client: '갤러리 관장', roads: ['E'], maxH: 2,
+        say: '전시실이 빙 둘러싼 안마당을 갖고 싶어요. 관람객이 안마당을 보며 걷도록요.',
+        note: '길 쪽 한 줄은 비워 둡니다. 안마당은 세 면 이상이 건물로 둘러싸인 정원 칸이에요.',
+        setback: colCells(7), trees: [[1, 1]],
+        req: [['road'], ['foot', 20], ['area', 24], ['court', 2], ['core'], ['link']],
+        bonus: [['daylit'], ['roofg', 1]] },
+      { id: 'office', title: '모퉁이 사무소', client: '설계사무소 소장', roads: ['S', 'E'], maxH: 3,
+        say: '두 길이 만나는 모퉁이라 땅이 좁아요. 3층까지 올려서 30칸은 확보해 주세요.',
+        note: '두 길 쪽으로 한 줄씩 비웁니다. 어느 방에서든 계단까지 3칸 안에 닿아야 해요.',
+        setback: [...rowCells(7), ...colCells(7)], trees: [],
+        req: [['road'], ['foot', 14], ['area', 30], ['core'], ['link'], ['walk', 3]],
+        bonus: [['roofg', 2], ['garden', 4]] },
+      { id: 'housing', title: '햇빛 드는 공동주택', client: '주택조합', roads: ['S'], maxH: 3,
+        say: '북쪽 이웃집 햇빛을 가리면 안 돼요. 그래도 집은 넉넉하게, 방마다 창이 있게요.',
+        note: '이웃집에 그늘이 지지 않게 북쪽 두 줄은 1층까지만 지어요. 방마다 바깥을 보는 창이 있어야 해요.',
+        setback: rowCells(7), trees: [], north: 2,
+        req: [['road'], ['north', 2], ['foot', 18], ['area', 34], ['daylit'], ['core'], ['link']],
+        bonus: [['roofg', 3], ['walk', 4]] },
+      { id: 'school', title: '숲속 작은 학교', client: '교육청', roads: ['S', 'W'], maxH: 3,
+        say: '아이들이 많아 계단이 두 곳은 있어야 해요. 운동장 같은 마당도 넓게요.',
+        note: '두 길 쪽으로 한 줄씩 비우고 나무는 남겨요. 서로 떨어진 계단 두 곳 이상, 어느 방에서든 계단까지 4칸 안.',
+        setback: [...rowCells(7), ...colCells(0)], trees: [[6, 0], [7, 1]],
+        req: [['road'], ['foot', 22], ['area', 42], ['cores', 2], ['walk', 4], ['garden', 6], ['core'], ['link']],
+        bonus: [['court', 1], ['daylit']] },
+    ];
+    const CHECK = {
+      road: { label: () => '길에서 현관으로 바로 들어올 수 있어요', test() {
+        for (const d of roads) { const [dx, dy] = DIRS[d];
+          for (const [x, y] of fl(0)) { if (grid[y][x][0] !== 'entry') continue;
+            let a = x + dx, b = y + dy, ok = true; while (inside(a, b)) { if (bld(a, b, 0)) { ok = false; break; } a += dx; b += dy; }
+            if (ok) return true; } }
+        return false; }, now: () => '' },
+      foot: { label: (n) => `땅을 차지하는 1층 바닥은 ${n}칸까지`, test: (n) => fl(0).length <= n && fl(0).length > 0, now: () => `${fl(0).length}칸` },
+      area: { label: (n) => `모든 층 바닥을 합쳐 ${n}칸 이상`, test: (n) => [0, 1, 2].reduce((s, f) => s + fl(f).length, 0) >= n, now: () => `${[0, 1, 2].reduce((s, f) => s + fl(f).length, 0)}칸` },
+      core: { label: () => '2층 이상이면 계단이 1층부터 꼭대기까지 이어져요', test: () => topH() < 2 ? fl(0).length > 0 : coreCols().length > 0, now: () => '' },
+      link: { label: () => '층마다 모든 방이 계단(1층은 현관)과 붙어 있어요', test() {
+        if (!fl(0).length) return false;
+        for (let f = 0; f < MAXF; f++) for (const c of comps(f)) if (!c.some(([x, y]) => grid[y][x][f] === (f === 0 ? 'entry' : 'sub'))) return false;
+        return true; }, now: () => '' },
+      garden: { label: (n) => `1층 마당(정원) ${n}칸 이상`, test: (n) => grid.flat().filter((c) => c[0] === 'garden').length >= n, now: () => `${grid.flat().filter((c) => c[0] === 'garden').length}칸` },
+      roofg: { label: (n) => `옥상 정원 ${n}칸 이상`, test(n) { let k = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (roofGarden(x, y)) k++; return k >= n; }, now() { let k = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (roofGarden(x, y)) k++; return `${k}칸`; } },
+      court: { label: (n) => `안마당(세 면이 건물로 둘러싸인 정원) ${n}칸 이상`, count() { let k = 0; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x][0] === 'garden' && Object.values(DIRS).filter(([dx, dy]) => bld(x + dx, y + dy, 0)).length >= 3) k++; return k; },
+        test(n) { return this.count() >= n; }, now() { return `${this.count()}칸`; } },
+      daylit: { label: () => '모든 방에 바깥을 보는 창이 있어요', test() {
+        let any = false;
+        for (let f = 0; f < MAXF; f++) for (const [x, y] of fl(f)) if (grid[y][x][f] === 'main') { any = true; if (Object.values(DIRS).every(([dx, dy]) => bld(x + dx, y + dy, f))) return false; }
+        return any; }, now: () => '' },
+      walk: { label: (n) => `어느 방에서든 계단까지 ${n}칸 안에 닿아요`, test: (n) => fl(0).length > 0 && walkMax() <= n, now: () => { const w = walkMax(); return w >= 99 ? '계단과 끊긴 방 있음' : `가장 먼 방 ${w}칸`; } },
+      cores: { label: (n) => `꼭대기까지 이어진 계단 ${n}곳 이상(서로 떨어져서)`, count() {
+        const cs = coreCols(), seen = new Set(); let k = 0;
+        for (const [x, y] of cs) { if (seen.has(x + ',' + y)) continue; k++; const q = [[x, y]]; seen.add(x + ',' + y);
+          while (q.length) { const [a, b] = q.pop(); for (const [c, d] of cs) if (!seen.has(c + ',' + d) && Math.abs(c - a) + Math.abs(d - b) === 1) { seen.add(c + ',' + d); q.push([c, d]); } } }
+        return k; }, test(n) { return this.count() >= n; }, now() { return `${this.count()}곳`; } },
+      north: { label: (n) => `북쪽 이웃집 햇빛: 북쪽 ${n}줄은 1층까지만`, test(n) { for (let y = 0; y < n; y++) for (let x = 0; x < N; x++) if (height(x, y) > 1) return false; return true; }, now: () => '' },
+    };
+    const REVIEWS = {
+      3: ['생각했던 것보다 훨씬 좋아요. 동네 사람들이 벌써 구경 와요.', '저녁에 불 켜진 모습을 보니 눈물이 나네요. 완벽합니다.', '이 건물, 사진 찍으러 오는 사람이 생길 것 같아요.'],
+      2: ['조건을 다 지켜 주셨네요. 조금만 더 욕심내면 명작이겠어요.', '쓰기 편한 건물이에요. 다음에도 맡기고 싶어요.'],
+      1: ['일단 준공은 됐네요. 살아 보면서 아쉬운 점을 말씀드릴게요.', '허가는 났지만 뭔가 하나 빠진 느낌이에요.'],
+      0: ['이대로는 준공 승인이 어려워요. 빨간 항목부터 고쳐 주세요.'],
+    };
+    function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    const CLIENTS = [
+      ['동네 도서관', '구립도서관', '아이들이 책 읽다 마당으로 뛰어나갈 수 있으면 좋겠어요.'],
+      ['청년 셰어하우스', '청년주택 운영사', '방은 작아도 좋으니 함께 쓰는 공간이 즐거웠으면 해요.'],
+      ['마을 어린이집', '어린이집 원장', '아이들이 안전하게 드나들고, 햇볕 드는 놀이마당이 꼭 있어야 해요.'],
+      ['작은 미술관', '미술관 재단', '관람객이 걷다가 쉬어 갈 정원이 곳곳에 있으면 좋겠어요.'],
+      ['골목 빵집과 2층 집', '빵집 사장님', '1층은 빵집, 위층은 우리 가족 집이에요. 길에서 바로 보였으면 해요.'],
+      ['동네 체육관', '주민센터', '넓은 운동 공간과 땀 식힐 옥상이 있으면 좋겠어요.'],
+      ['작은 병원', '가정의학과 원장', '환자가 길에서 바로 들어오고, 엘리베이터와 계단이 가까워야 해요.'],
+      ['공유 오피스', '스타트업 대표', '모든 자리에 창이 있으면 좋겠어요. 옥상에서 회의도 하고요.'],
+    ];
+    function dailyStage(date = new Date()) {
+      const kst = new Date(date.getTime() + 9 * 3600e3);
+      const ymd = kst.getUTCFullYear() * 10000 + (kst.getUTCMonth() + 1) * 100 + kst.getUTCDate();
+      const r = rng(ymd * 7919), pick = (a) => a[Math.floor(r() * a.length)], ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+      const rs = pick(ROAD_SETS), maxH = r() < 0.55 ? 3 : 2;
+      const setback = []; for (const d of rs) { const line = d === 'S' ? rowCells(7) : d === 'N' ? rowCells(0) : d === 'E' ? colCells(7) : colCells(0); setback.push(...line); }
+      const trees = []; const nt = ri(0, 2);
+      while (trees.length < nt) { const x = ri(1, 6), y = ri(1, 6); if (!has(setback, x, y) && !has(trees, x, y)) trees.push([x, y]); }
+      const north = !rs.includes('N') && maxH === 3 && r() < 0.4 ? 2 : 0;
+      const F = ri(12, 18), A = Math.round(F * (maxH === 3 ? ri(18, 22) / 10 : ri(13, 16) / 10)), G = ri(3, 6);
+      const special = pick([['walk', maxH === 3 ? 3 : 4], ['court', 1], ['daylit'], maxH === 3 && F >= 15 ? ['cores', 2] : ['walk', 4]]);
+      const req = [['road'], ['foot', F], ['area', A], ['core'], ['link'], ['garden', G], special];
+      if (north) req.splice(1, 0, ['north', north]);
+      const pool = [['roofg', ri(1, 2)], ['daylit'], ['court', 1], ['walk', 3], ['garden', G + 3]].filter(([k]) => k !== special[0]);
+      const bonus = []; while (bonus.length < 2) { const c = pool.splice(Math.floor(r() * pool.length), 1)[0]; bonus.push(c); }
+      const [title, client, say] = pick(CLIENTS);
+      const m = Math.floor(ymd / 100) % 100, d = ymd % 100;
+      return { id: 'daily-' + ymd, title: `오늘의 대지 · ${title}`, client, say, dateKo: `${m}월 ${d}일`, roads: rs, maxH, setback, trees, north,
+        note: `${m}월 ${d}일의 땅입니다. 오늘은 모두 같은 땅으로 겨룹니다. ${rs.map((x) => DIR_KO[x]).join('·')}쪽 길가 한 줄은 비워 둡니다(정원은 괜찮아요).` + (north ? ' 이웃 햇빛을 위해 북쪽 두 줄은 1층까지만.' : ''),
+        req, bonus };
+    }
+    const evalList = (list) => list.map(([k, n]) => ({ k, n, label: CHECK[k].label(n), ok: !!CHECK[k].test(n), now: CHECK[k].now(n) }));
+    const area = () => [0, 1, 2].reduce((s, f) => s + fl(f).length, 0);
+
+    // ── 진행 · 별 ──
+    const PROG_KEY = "arch_mission_progress", MODE_KEY = "arch_play_mode";
+    let prog = storageGet(PROG_KEY, {}); if (!prog || typeof prog !== "object") prog = {};
+    const saveProg = () => storageSet(PROG_KEY, prog);
+    const missionStars = () => Object.values(prog).reduce((s, p) => s + ((p && +p.stars) || 0), 0);
+    const designStars = freeStarsTotal;
+    freeStarsTotal = () => designStars() + missionStars(); // 외장 열기는 의뢰·오늘의 대지·자유 설계 별을 모두 셈
+    const unlockedAt = (i) => i === 0 || !!prog[MISSIONS[i - 1].id];
+    const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+    const starHtml = (n) => "★".repeat(n) + "<i>" + "★".repeat(3 - n) + "</i>";
+    let mission = null; // 지금 하는 의뢰(없으면 자유 설계)
+    window.__mission = () => mission;
+
+    const toStage = (m) => Object.assign({}, FREE_STAGE, {
+      id: "mission_" + m.id, title: m.title, blindTitle: m.title, programName: m.title,
+      client: `${m.client} · 최대 ${m.maxH}층`, frontageDirs: m.roads.slice(),
+      restrictedRows: [], restrictedCols: [], restrictedCoords: m.setback.map(([x, y]) => [y, x]),
+      protectedTrees: m.trees.map(([x, y]) => [y, x]), pondCoords: [], maxFootprint: 64
+    });
+    const missionKey = (m) => "arch_mission_" + m.id;
+    function fromSaved(g) {
+      if (!Array.isArray(g) || g.length !== N || !g.every((r) => Array.isArray(r) && r.length === N)) return null;
+      return createEmptyGrid().map((row, y) => row.map((cell, x) => {
+        const sv = g[y][x] || {};
+        return { ...cell, ...sv, floors: Array.isArray(sv.floors) ? sv.floors.slice(0, 3) : cell.floors };
+      }));
+    }
+    // 나무 칸과 길 쪽 비움 칸에 남은 건물, 층수 넘는 층은 지움
+    function clearBlocked() {
+      if (!mission) return;
+      gridState.forEach((row, y) => row.forEach((c, x) => {
+        if (has(mission.trees, x, y)) { c.floors = [null, null, null]; c.programs = [null, null, null]; c.garden = false; return; }
+        if (has(mission.setback, x, y) && c.floors.some(isBuilt)) { c.floors = [null, null, null]; c.programs = [null, null, null]; }
+        for (let f = mission.maxH; f < 3; f++) if (isBuilt(c.floors[f])) { c.floors[f] = null; if (c.programs) c.programs[f] = null; }
+        normalizeRoofGarden(c);
+      }));
+    }
+    function refreshAll() {
+      updateAreaStats(); renderCompassLabels(); renderSiteFeatureBar(); renderGrid(); renderFlowOverlay();
+      renderTrayChips(); draw3DMass(); drawSectionView();
+    }
+
+    // 저장: 의뢰 중이면 의뢰별로, 아니면 자유 설계 칸에
+    const baseSave = saveFreeDesign;
+    saveFreeDesign = function () { if (mission) storageSet(missionKey(mission), { grid: gridState }); else baseSave(); };
+
+    // 칠하기 막기: 나무 · 길 쪽 비움 칸(정원은 됨) · 의뢰 층수
+    function blockedWhy(y, x) {
+      if (!mission || strokeErase || eraseModeActive || selectedHeight === 0) return null;
+      if (has(mission.trees, x, y)) return "나무가 있는 칸이에요. 나무를 살려 주세요.";
+      if (selectedZone !== "garden" && has(mission.setback, x, y)) return "길 쪽으로 비워 두는 칸이에요. 정원만 둘 수 있어요.";
+      if (selectedZone !== "garden" && selectedHeight > mission.maxH) return `이 의뢰는 ${mission.maxH}층까지만 지을 수 있어요.`;
+      return null;
+    }
+    const baseApply = applyCellPaint;
+    let warned = "";
+    applyCellPaint = function (y, x) {
+      const why = blockedWhy(y, x);
+      if (why) { if (why !== warned) { warned = why; showToast(why); setTimeout(() => { warned = ""; }, 1600); } return; }
+      return baseApply(y, x);
+    };
+
+    // ── 의뢰 카드(도면 위) ──
+    const $ = (id) => document.getElementById(id);
+    function refreshCard() {
+      const total = freeStarsTotal();
+      if (!mission) {
+        $("mcTitle").textContent = "자유 설계";
+        $("mcStars").textContent = `모은 별 ★${total}`;
+        return;
+      }
+      snap();
+      const r = evalList(mission.req), b = evalList(mission.bonus), ok = r.filter((c) => c.ok).length;
+      $("mcTitle").textContent = (mission.i >= 0 ? `${mission.i + 1}. ` : "") + mission.title;
+      $("mcCount").textContent = `조건 ${ok}/${r.length}`;
+      $("mcCount").classList.toggle("done", ok === r.length);
+      const p = prog[mission.id];
+      $("mcStars").innerHTML = p ? starHtml(p.stars) : "";
+      $("mcSay").textContent = `${mission.client}: “${mission.say}”`;
+      $("mcNote").textContent = `${mission.note} 최대 ${mission.maxH}층.`;
+      const ul = $("mcChecks"); ul.innerHTML = "";
+      const li = (c, star) => {
+        const e = document.createElement("li"); e.className = (c.ok ? "ok" : "") + (star ? " bonus" : "");
+        const mk = document.createElement("span"); mk.className = "mk"; mk.textContent = c.ok ? (star ? "★" : "✓") : star ? "☆" : "○";
+        const t = document.createElement("span"); t.textContent = c.label + (star ? " (+★)" : "");
+        e.append(mk, t);
+        if (c.now) { const em = document.createElement("em"); em.textContent = c.now; e.appendChild(em); }
+        ul.appendChild(e);
+      };
+      r.forEach((c) => li(c)); b.forEach((c) => li(c, true));
+    }
+    const rg = renderGrid;
+    renderGrid = function (...args) {
+      const out = rg.apply(this, args);
+      const cells = planGridEl.children;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const el = cells[y * N + x]; if (el) el.classList.toggle("north-limit", !!(mission && mission.north && y < mission.north));
+      }
+      try { refreshCard(); } catch (_) {}
+      return out;
+    };
+    $("mcToggle").addEventListener("click", () => { if (mission) $("missionCard").classList.toggle("folded"); else openMissionList(); });
+
+    // ── 의뢰 시작 · 자유 설계로 ──
+    function enterMission(m) {
+      if (!mission) saveFreeDesign();
+      mission = m;
+      STAGES[0] = toStage(m);
+      document.body.classList.add("mission-mode");
+      loadStage(0);
+      const sv = storageGet(missionKey(m), null);
+      const g = sv && fromSaved(sv.grid);
+      if (g) gridState = g;
+      clearBlocked();
+      $("clientName").textContent = (m.i >= 0 ? `${m.i + 1}. ` : "") + m.title;
+      storageSet(MODE_KEY, { mission: m.id });
+      $("missionCard").classList.toggle("folded", isPortraitMobileMode());
+      refreshAll();
+      showToast(`${m.client}의 의뢰예요. 도면 위 조건표를 보며 지어 보세요.`);
+    }
+    function enterFree() {
+      if (mission) saveFreeDesign();
+      mission = null;
+      STAGES[0] = FREE_STAGE;
+      document.body.classList.remove("mission-mode");
+      loadStage(0);
+      const sv = storageGet(FREE_KEY, null);
+      const g = sv && fromSaved(sv.grid);
+      if (g) gridState = g;
+      $("clientName").textContent = FREE_STAGE.title;
+      storageSet(MODE_KEY, { mission: null });
+      refreshAll();
+    }
+    window.__enterMission = (i) => enterMission(i === "daily" ? dailyStage() : Object.assign(MISSIONS[i], { i }));
+    window.__enterFree = enterFree;
+
+    // ── 의뢰 목록 ──
+    function openMissionList() {
+      const dd = dailyStage(), dp = prog[dd.id], total = freeStarsTotal();
+      $("dailyBtn").innerHTML = `<span class="dk">오늘의 대지</span><span class="dt">${dd.dateKo} · ${dd.client} · 모두 같은 땅으로 겨뤄요</span><span class="st">${starHtml(dp ? dp.stars : 0)}</span>`;
+      const opened = Object.values(SKIN_NEED).filter((n) => total >= n).length;
+      const nextNeed = Object.values(SKIN_NEED).filter((n) => n > total).sort((a, b) => a - b)[0];
+      $("missionStarSum").textContent = `모은 별 ${total}개 · 새 외장 ${opened}/${Object.keys(SKIN_NEED).length}종 열림` + (nextNeed ? ` · 다음 외장까지 ${nextNeed - total}개` : "");
+      const list = $("missionList"); list.innerHTML = "";
+      MISSIONS.forEach((st, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "mm-stage";
+        const p = prog[st.id], open = unlockedAt(i);
+        b.disabled = !open;
+        b.innerHTML = `<span class="no">${i + 1}</span><span class="nm">${st.title}<small>${st.client} · 최대 ${st.maxH}층 · ${st.roads.map((d) => DIR_KO[d]).join("·")}쪽 길</small></span><span class="st">${open ? starHtml(p ? p.stars : 0) : "앞 의뢰를 마치면 열려요"}</span>`;
+        b.addEventListener("click", () => { closeMissionList(); enterMission(Object.assign(st, { i })); });
+        list.appendChild(b);
+      });
+      $("missionModal").classList.add("open");
+      if (typeof setMobileMenu === "function") setMobileMenu(false);
+    }
+    const closeMissionList = () => $("missionModal").classList.remove("open");
+    $("dailyBtn").addEventListener("click", () => { closeMissionList(); enterMission(dailyStage()); });
+    $("freePlayBtn").addEventListener("click", () => { closeMissionList(); if (mission) enterFree(); });
+    $("missionCloseBtn").addEventListener("click", closeMissionList);
+    $("missionBtn").addEventListener("click", openMissionList);
+    $("mcListBtn").addEventListener("click", openMissionList);
+
+    // ── 준공 검사(의뢰) ──
+    function review(pass, stars) {
+      const list = REVIEWS[pass ? stars : 0], q = list[((mission ? mission.id.length : 4) + stars + fl(0).length) % list.length];
+      return mission ? `${mission.client}: “${q}”` : `지나가던 이웃: “${q}”`;
+    }
+    const scoreOf = (pass, bon, reqOk) => (pass ? 600 + bon * 150 + Math.max(0, 100 - fl(0).length * 2) + Math.min(area(), 50) : reqOk * 50);
+    let extra = null, pendingResult = false;
+    function runMissionInspect() {
+      const m = mission; snap();
+      const r = evalList(m.req), b = evalList(m.bonus);
+      const pass = r.every((c) => c.ok), bon = b.filter((c) => c.ok).length, stars = pass ? 1 + bon : 0;
+      const score = scoreOf(pass, bon, r.filter((c) => c.ok).length);
+      const prev = prog[m.id], before = freeStarsTotal();
+      if (pass && (!prev || stars > prev.stars || (stars === prev.stars && score > prev.score))) { prog[m.id] = { stars, score }; saveProg(); }
+      const unlocked = Object.keys(SKIN_NEED).filter((s) => SKIN_NEED[s] > before && SKIN_NEED[s] <= freeStarsTotal());
+      const res = {
+        pass, stars,
+        items: r.map((c) => ({ ok: c.ok, title: c.label, hint: c.ok ? (c.now ? `${c.now} · 지켰어요` : "지켰어요") : (c.now ? `지금 ${c.now} · 고쳐 주세요` : "아직 안 맞아요") })),
+        bonus: b.map((c) => ({ ok: c.ok, title: `${c.label} (+★)`, hint: c.ok ? (c.now || "좋아요") : (c.now ? `지금 ${c.now} · 지키면 별 하나 더` : "지키면 별 하나 더") }))
+      };
+      const nx = m.i >= 0 ? MISSIONS[m.i + 1] : null;
+      extra = { score, best: prev && pass && score <= prev.score ? prev.score : 0, say: review(pass, stars), next: pass && nx ? Object.assign(nx, { i: m.i + 1 }) : null, share: pass };
+      lastInspect = { res, unlocked };
+      if (pass) {
+        $("inspectBannerText").textContent = `준공 승인 ${starText(stars)} ${score}점${unlocked.length ? ` · 새 외장: ${unlocked.map((s) => MATERIAL_NAMES[s]).join(", ")}` : ""}`;
+        $("inspectBanner").hidden = false;
+        pendingResult = true;
+        setRenderVideoMode("build");
+        openRenderModal(true);
+        renderClock = 0;
+        if (unlocked.length) showToast(`새 외장이 열렸어요: ${unlocked.map((s) => MATERIAL_NAMES[s]).join(", ")}`);
+      } else {
+        showInspect(res, unlocked);
+      }
+      refreshCard();
+    }
+    const baseRun = runFreeInspect;
+    runFreeInspect = function () {
+      if (mission) return runMissionInspect();
+      baseRun();
+      const res = lastInspect && lastInspect.res;
+      if (!res) return;
+      snap();
+      const bon = res.bonus.filter((b) => b.ok).length;
+      extra = { score: scoreOf(res.pass, bon, res.items.filter((i) => i.ok).length), best: 0, say: review(res.pass, res.stars), next: null, share: res.pass };
+      if (res.pass) { pendingResult = true; $("inspectBannerText").textContent += ` · ${extra.score}점`; }
+      else showInspect(res, lastInspect.unlocked);
+    };
+    const baseShow = showInspect;
+    showInspect = function (res, unlocked) {
+      baseShow(res, unlocked);
+      if (mission) $("inspectTitle").textContent = res.pass ? (res.stars === 3 ? "준공 승인! 만점 설계예요" : "준공 승인!") : "보완이 필요해요";
+      const ex = extra || {};
+      $("inspectScore").textContent = ex.score != null ? `${ex.score}점${ex.best ? ` · 최고 ${ex.best}점` : ""}` : "";
+      $("inspectSay").textContent = ex.say || "";
+      $("inspectSay").hidden = !ex.say;
+      $("inspectNextBtn").hidden = !ex.next;
+      $("inspectNextBtn").textContent = ex.next ? `다음 의뢰: ${ex.next.title}` : "다음 의뢰";
+      $("inspectShareBtn").hidden = !ex.share;
+      $("inspectListBtn").textContent = mission ? "의뢰 목록" : "의뢰 받기";
+    };
+    $("inspectNextBtn").addEventListener("click", () => { $("inspectModal").classList.remove("open"); if (extra && extra.next) enterMission(extra.next); });
+    $("inspectListBtn").addEventListener("click", () => { $("inspectModal").classList.remove("open"); openMissionList(); });
+    $("inspectShareBtn").addEventListener("click", () => shareResult());
+    // 공사·입주 장면을 닫으면 결과 카드를 보여 줌
+    $("renderCloseBtn").addEventListener("click", () => {
+      if (!pendingResult || $("renderModal").classList.contains("open") || !lastInspect) return;
+      pendingResult = false;
+      showInspect(lastInspect.res, lastInspect.unlocked);
+    });
+
+    // ── 결과 공유: 별 · 점수 · 위에서 본 이모지 배치도 · 설계 코드 ──
+    const EMO = { entry: "🟧", main: "🟦", sub: "⬛", garden: "🟩" };
+    function emojiPlan() {
+      snap();
+      return grid.map((row, y) => row.map((c, x) => {
+        if (mission && has(mission.trees, x, y)) return "🌳";
+        if (c[0] === "garden") return "🟩";
+        const h = height(x, y); if (!h) return "⬜";
+        return roofGarden(x, y) ? "🟩" : EMO[c[h - 1]];
+      }).join("")).join("\n");
+    }
+    async function shareResult() {
+      const st = (lastInspect && lastInspect.res && lastInspect.res.stars) || 0, sc = (extra && extra.score) || 0;
+      const head = mission ? `한 칸 건축 · ${mission.i >= 0 ? `${mission.i + 1}. ` : ""}${mission.title}` : `한 칸 건축 · ${FREE_STAGE.title}`;
+      const text = `${head} ${"★".repeat(st)}${"☆".repeat(3 - st)} ${sc}점\n${emojiPlan()}\n${encode()}`;
+      try { await navigator.clipboard.writeText(text); showToast("결과와 설계 코드를 복사했어요. 메신저에 붙여 넣어 보세요."); }
+      catch (_) { openCode(text); showToast("자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요."); }
+    }
+
+    // ── 설계 코드: 1KAN1.<도로>.<1층 64자>.<2층>.<3층> (3D 시범 코드와 같은 형식) ──
+    const CHAR = { entry: "E", main: "M", sub: "S", garden: "G" }, CODE = { E: "entry", M: "main", S: "sub", G: "garden" };
+    function encode() {
+      snap();
+      return ["1KAN1", roads.join(""), ...[0, 1, 2].map((f) => grid.map((row) => row.map((c) => CHAR[c[f]] || ".").join("")).join(""))].join(".");
+    }
+    function decode(text) {
+      const m = String(text || "").trim().match(/1KAN1\.([NESW]{1,4})\.([.EMSG]{64})\.([.EMSG]{64})\.([.EMSG]{64})/i);
+      if (!m) return null;
+      const fls = [m[2], m[3], m[4]].map((s) => s.toUpperCase());
+      const g = createEmptyGrid();
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const z = fls.map((s) => CODE[s[y * N + x]] || null), c = g[y][x];
+        if (z[0] === "garden") { c.garden = true; continue; }
+        c.floors = z.slice(0, 3);
+        normalizeRoofGarden(c);
+      }
+      return { grid: g, roads: [...new Set(m[1].toUpperCase().split(""))] };
+    }
+    window.__code = { encode, decode };
+    const SAMPLE = "1KAN1.S.........GG......GSMMMM...SMGGM...SEGGM...EE..EGG......GG..........................SMMMM...SM..M...SM..M............................................SMMMG...S...G.......G..........................";
+    function openCode(text) { $("codeText").value = text || encode(); $("codeModal").classList.add("open"); if (typeof setMobileMenu === "function") setMobileMenu(false); }
+    $("mcCodeBtn").addEventListener("click", () => openCode());
+    $("codeCloseBtn").addEventListener("click", () => $("codeModal").classList.remove("open"));
+    $("codeSampleBtn").addEventListener("click", () => { $("codeText").value = SAMPLE; });
+    $("codeCopyBtn").addEventListener("click", async () => {
+      const t = encode(); $("codeText").value = t; $("codeText").select();
+      try { await navigator.clipboard.writeText(t); showToast("내 설계 코드를 복사했어요."); } catch (_) { showToast("자동 복사가 막혀 있어요. 글자를 길게 눌러 복사해 주세요."); }
+    });
+    $("codeLoadBtn").addEventListener("click", () => {
+      const d = decode($("codeText").value);
+      if (!d) { showToast("설계 코드를 읽지 못했어요. 1KAN1로 시작하는 한 줄 전체를 붙여 넣어 주세요."); return; }
+      pushUndoSnapshot(cloneGrid(gridState));
+      gridState = d.grid;
+      if (mission) clearBlocked();
+      else {
+        FREE_STAGE.frontageDirs = d.roads;
+        if ([...roadSel.options].some((o) => o.value === d.roads.join(","))) roadSel.value = d.roads.join(",");
+      }
+      refreshAll(); saveFreeDesign();
+      $("codeModal").classList.remove("open");
+      showToast(mission ? "설계를 불러왔어요. 이 의뢰의 길 방향과 금지 칸은 그대로예요." : "설계를 불러왔어요.");
+    });
+    // 내 건물 모음에서 불러오면 자유 설계로 돌아감
+    $("galleryLoadBtn").addEventListener("click", () => { if (mission) enterFree(); }, true);
+
+    // ── 시작: 지난번에 하던 의뢰로, 처음이면 의뢰 목록부터 ──
+    const mode = storageGet(MODE_KEY, null);
+    if (mode && mode.mission) {
+      const i = MISSIONS.findIndex((m) => m.id === mode.mission);
+      const dd = dailyStage();
+      if (i >= 0 && unlockedAt(i)) enterMission(Object.assign(MISSIONS[i], { i }));
+      else if (dd.id === mode.mission) enterMission(dd);
+      else refreshCard();
+    } else {
+      refreshCard();
+      if (!mode) openMissionList();
+    }
+  })();
   </script>
 </body>
 </html>
